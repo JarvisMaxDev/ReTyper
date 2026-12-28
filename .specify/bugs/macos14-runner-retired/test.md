@@ -4,11 +4,12 @@
 - **Tested**: 2026-12-28
 - **Assessment**: ./assessment.md
 - **Fix**: ./fix.md
-- **Result**: partial
+- **Result**: verified
 
 ## Summary
 
-Шаги сборки и упаковки проходят на macOS 26.6.2 arm64 из чистого каталога. Удалённого запуска не было.
+Шаги сборки и упаковки проходят на macOS 26.6.2 arm64 из чистого каталога.
+Ревизия `dc7fccd` собрана и выпущена на `macos-26` как v0.11.2.
 
 ## Checks Performed
 
@@ -21,7 +22,11 @@
 | DMG и ZIP | `scripts/package-release.sh 0.0.1`, извлечение | pass | `x86_64 arm64`, `minos 12.0`, подпись верна |
 | Панель | снимки 0.11.1 и новой сборки | pass | новый вид переключателей, все элементы видны |
 | Порядок заданий | чтение workflow | pass | тесты до подписи, `release` зависит от `build` |
-| Удалённый запуск | GitHub Actions | not-run | нужно поручение владельца |
+| Удалённый запуск | [run 52299096560](https://github.com/JarvisMaxDev/ReTyper/actions/runs/52299096560) | pass | macOS 26.7.3, Xcode 26.6, 132/132, `build` и `release` успешны |
+| Публичные DMG и ZIP | загрузка [v0.11.2](https://github.com/JarvisMaxDev/ReTyper/releases/tag/v0.11.2) | pass | 0.11.2, обе архитектуры, minos 12.0, SDK 26.5, подпись ReTyper Dev, содержимое одинаково |
+| Подпись и разрешения | designated requirement 0.11.1 и 0.11.2 | pass | совпадают |
+| Homebrew | tap `24df545` | pass | 0.11.2, SHA-256 DMG `b7067bbf942d35e11d2d3e459da1fae2c6d7ae0644ca59d0a8d8fd5311de2031` |
+| Терминал, кандидат `dc7fccd` | `run.sh --terminal`, один повтор | pass | 23/23 |
 
 ## Output Excerpts
 
@@ -30,11 +35,8 @@
 
 ## Residual Risks
 
-- В машине Xcode 27.1, на образе GitHub по умолчанию 26.6: совпадение инструментов не проверено.
-- Подпись в репетиции временная; импорт сертификата `ReTyper Dev` на новом образе не проверен.
 - Сборка x86_64 не запускалась на Intel, поведение на macOS 12 не проверялось.
 
 ## Recommendation
 
-Не закрывать до успешного удалённого запуска. Без выпуска его даёт PR в `main`: задание `build`
-выполнится, `release` для PR отключено условием.
+Закрыть: удалённая сборка, выпуск и публичные файлы проверены.
