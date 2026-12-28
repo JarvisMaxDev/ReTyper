@@ -180,6 +180,32 @@ final class TextConverterTests: XCTestCase {
         XCTAssertEqual(convert("ё", try layouts("PolishPro", "RussianWin", keyboardType: 40)).converted, "`")
     }
 
+    // MARK: - README: the second press converts back, it is not an undo
+
+    private func pressTwice(_ text: String, keyboardType: UInt32 = 40) throws -> [String] {
+        let pair = try layouts("PolishPro", "RussianWin", keyboardType: keyboardType)
+        let first = convert(text, pair)
+        let second = convert(first.converted, pair, current: try XCTUnwrap(first.targetLayoutID))
+        return [first.converted, second.converted]
+    }
+
+    func testTextTypedInOneLayoutComesBack() throws {
+        XCTAssertEqual(try pressTwice("ghbdtn"), ["привет", "ghbdtn"])
+    }
+
+    func testMixedTextDoesNotComeBack() throws {
+        XCTAssertEqual(try pressTwice("hello мир"), ["руддщ мир", "hello vbh"])
+    }
+
+    /// Russian – PC prints the Latin letter Ë there, so the second press takes it for Latin text.
+    func testCollisionDoesNotComeBack() throws {
+        XCTAssertEqual(try pressTwice("~"), ["Ë", "Ë"])
+    }
+
+    func testLastWordKeepsTheWhitespaceAfterIt() {
+        XCTAssertEqual(ReplacementFlow.lastWord(in: "abc\tghbdtn \t"), "ghbdtn \t")
+    }
+
     /// § is not on an ANSI keyboard, so it cannot have been typed instead of ё.
     func testYoKeyDependsOnTheKeyboardType() throws {
         let ansi = try layouts("PolishPro", "RussianWin", keyboardType: 40)
