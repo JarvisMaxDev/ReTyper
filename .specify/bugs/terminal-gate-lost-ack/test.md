@@ -21,6 +21,8 @@
 | Весь набор | `swift test` | pass | 138/138 |
 | Терминал | `run.sh --terminal`, один повтор | pass | 23/23, включая Enter через 0, 10, 30 и 80 мс |
 | Журнал | поиск тестовых строк | pass | 0 совпадений |
+| Выпуск [v0.11.3](https://github.com/JarvisMaxDev/ReTyper/releases/tag/v0.11.3) | [run 52309546820](https://github.com/JarvisMaxDev/ReTyper/actions/runs/52309546820) | pass | 138/138, DMG и ZIP: обе архитектуры, minos 12.0, подпись прежняя, SHA-256 DMG `261cfe36…c0fc62` = Homebrew `ca293fd` |
+| Полный набор на тех же исходниках приложения | `run-in-vm.sh all` | pass | все режимы, см. `specs/006-vm-test-runner/verification.md` |
 
 ## Output Excerpts
 
