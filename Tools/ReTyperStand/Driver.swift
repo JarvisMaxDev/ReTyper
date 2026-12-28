@@ -28,9 +28,23 @@ struct Scenario {
     var expectedOutcome = "replaced("
     /// Scenario that must pass first; otherwise this one is skipped.
     var dependsOn: Int? = nil
+    /// Presses the hotkey again this long after the first outcome and expects the text back.
+    var secondPressDelay: TimeInterval? = nil
+    /// Copies something else right after the last outcome, before ReTyper's restore is due.
+    var foreignCopy = false
 }
 
-let scenarios: [Scenario] = CommandLine.arguments.contains("--copy-race") ? [
+let scenarios: [Scenario] = CommandLine.arguments.contains("--rapid") ? [
+    Scenario(number: 1, title: "rapid double conversion with RTF", layout: latinLayout,
+             text: "ghbdtn", richClipboard: true, expectedText: "ghbdtn", expectedLayout: latinLayout,
+             secondPressDelay: 0),
+    Scenario(number: 2, title: "control: second conversion after the restore", layout: latinLayout,
+             text: "ghbdtn", richClipboard: true, expectedText: "ghbdtn", expectedLayout: latinLayout,
+             secondPressDelay: 0.9),
+    Scenario(number: 3, title: "foreign copy after a rapid pair is kept", layout: latinLayout,
+             text: "ghbdtn", richClipboard: true, expectedText: "ghbdtn", expectedLayout: latinLayout,
+             secondPressDelay: 0, foreignCopy: true),
+] : CommandLine.arguments.contains("--copy-race") ? [
     Scenario(number: 1, title: "native copy followed by delayed renderer copy", layout: latinLayout,
              text: "ghbdtn", richClipboard: true, expectedText: "привет", expectedLayout: cyrillicLayout),
 ] : CommandLine.arguments.contains("--secure-input") ? [
@@ -149,6 +163,19 @@ func logLines(since offset: UInt64) -> [String] {
     return String(decoding: data, as: UTF8.self).split(separator: "\n").map(String.init)
 }
 
+func outcomes(since offset: UInt64) -> [String] {
+    logLines(since: offset).filter { $0.contains("Replacement outcome:") }
+}
+
+/// ReTyper's own log time of a line, for intervals the driver cannot observe directly.
+func logTime(_ line: String?) -> Date? {
+    guard let line, line.hasPrefix("["), let end = line.firstIndex(of: "]") else { return nil }
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+    return formatter.date(from: String(line[line.index(after: line.startIndex)..<end]))
+}
+
 // MARK: - Stand
 
 let arguments = CommandLine.arguments
@@ -195,12 +222,12 @@ func standIsReady(_ state: [String: Any]?) -> Bool {
         && NSWorkspace.shared.frontmostApplication?.bundleIdentifier == standBundleID
 }
 
-func postOptionTap() {
+func postOptionTap(hold: useconds_t = 40_000) {
     let down = CGEvent(keyboardEventSource: nil, virtualKey: 58, keyDown: true)!
     down.type = .flagsChanged
     down.flags = .maskAlternate
     down.post(tap: .cghidEventTap)
-    usleep(40_000)
+    usleep(hold)
     let up = CGEvent(keyboardEventSource: nil, virtualKey: 58, keyDown: false)!
     up.type = .flagsChanged
     up.flags = []
@@ -312,6 +339,32 @@ for scenario in scenarios {
     usleep(120_000)
     postOptionTap()
 
+    var secondPressAt: Date?
+    if let delay = scenario.secondPressDelay {
+        let firstDeadline = Date(timeIntervalSinceNow: 4)
+        while outcomes(since: logOffset).isEmpty, Date() < firstDeadline { pump(0.01) }
+        guard outcomes(since: logOffset).count == 1 else {
+            aborted = "scenario \(scenario.number): no first outcome, second hotkey not posted"; break
+        }
+        pump(delay)
+        guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == standBundleID else {
+            aborted = "focus left the stand in scenario \(scenario.number); second hotkey not posted"; break
+        }
+        // Quicker than the first gesture: a virtual machine stretches every pause.
+        postOptionTap(hold: 15_000)
+        usleep(40_000)
+        postOptionTap(hold: 15_000)
+        secondPressAt = Date()
+        let secondDeadline = Date(timeIntervalSinceNow: 4)
+        while outcomes(since: logOffset).count < 2, Date() < secondDeadline { pump(0.01) }
+    }
+    var expectedClipboard = clipboard
+    if scenario.foreignCopy {
+        pump(0.15) // the field reads the paste first
+        expectedClipboard = [[(.string, "copied-by-someone-else".data(using: .utf8)!)]]
+        writePasteboard(expectedClipboard)
+    }
+
     // Wait for ReTyper to report the outcome, then for its clipboard restore (0.5 s after paste).
     var outcomeLines: [String] = []
     let deadline = Date(timeIntervalSinceNow: 4)
@@ -327,8 +380,8 @@ for scenario in scenarios {
     let after = stand("snapshot", id: "\(prefix)-after")
     let afterText = after?["text"] as? String
     let layoutAfter = currentLayout()
-    let clipboardRestored = sameContents(clipboard, readPasteboard())
-    let checkedStrings = [beforeText, scenario.expectedText].filter { $0.count >= 2 }
+    let clipboardRestored = sameContents(expectedClipboard, readPasteboard())
+    let checkedStrings = [beforeText, scenario.expectedText, "привет"].filter { $0.count >= 2 }
     let logHasText = outcomeLines.contains { line in checkedStrings.contains { line.contains($0) } }
 
     var problems: [String] = []
@@ -352,12 +405,30 @@ for scenario in scenarios {
     }
     if logHasText { problems.append("log contains scenario text") }
 
+    var secondPressInterval: Double?
+    if let delay = scenario.secondPressDelay {
+        let reported = outcomeLines.filter { $0.contains("Replacement outcome:") }
+        // The text ends where it began, so both conversions must be proven by the log.
+        if reported.count != 2 || !reported[0].contains("replaced(targetLayoutID: \"\(cyrillicLayout)\"")
+            || !reported[1].contains("replaced(targetLayoutID: \"\(latinLayout)\"") {
+            problems.append("expected two conversions, there and back")
+        }
+        if let first = logTime(reported.first), let secondPressAt {
+            secondPressInterval = secondPressAt.timeIntervalSince(first)
+        }
+        // A slow run would pass without testing the race. The restore is due 0.5 s after the paste.
+        if let interval = secondPressInterval, delay == 0 ? interval < 0.4 : interval > 0.5 {} else {
+            problems.append("setup: second hotkey missed the intended interval")
+        }
+    }
+
     let status = problems.isEmpty ? "PASS" : "FAIL"
     results.append([
         "scenario": scenario.number, "title": scenario.title, "status": status, "problems": problems,
         "before": beforeText, "after": afterText ?? NSNull(), "expected": scenario.expectedText,
         "layoutBefore": layoutBefore, "layoutAfter": layoutAfter, "clipboardRestored": clipboardRestored,
         "capture": after?["capture"] ?? "none", "log": outcomeLines,
+        "secondHotkeyAfter": secondPressInterval ?? NSNull(),
     ])
     print("\(status) \(scenario.number). \(scenario.title): \(String(reflecting: beforeText)) → "
         + "\(String(reflecting: afterText ?? "?")), layout \(layoutBefore.split(separator: ".").last ?? "")"

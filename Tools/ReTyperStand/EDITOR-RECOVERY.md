@@ -45,12 +45,17 @@ bash Tools/ReTyperStand/run-editor-recovery.sh PID /absolute/test/repro.txt /abs
 Нативные воспроизводители в одном автоматически закрываемом окне:
 
 ```bash
+bash Tools/ReTyperStand/run.sh --rapid
+bash Tools/ReTyperStand/run.sh --rapid --copy-race
 bash Tools/ReTyperStand/run.sh --copy-race
 bash Tools/ReTyperStand/run.sh --secure-input
 bash Tools/ReTyperStand/run.sh --copy-race --secure-input
 bash Tools/ReTyperStand/run.sh --secure-field
 ```
 
+`--rapid` вызывает второй хоткей до восстановления буфера (0,5 с после вставки), затем контроль с паузой
+и постороннее копирование после быстрой пары. Интервал пишется в отчёт (`secondHotkeyAfter`):
+если машина не успела нажать вовремя, сценарий не засчитывается с пометкой `setup:`.
 `--copy-race` моделирует две записи clipboard на один Copy и отложенное чтение при Paste.
 `--secure-input` временно включает защиту в драйвере, проверяя обычное поле другого процесса.
 `--secure-field` использует настоящий NSSecureTextField с известной тестовой строкой;

@@ -7,18 +7,13 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
     private let pid: pid_t
     private let startKeyDownCount: Int
     private let startRevision: Int?
-    private let startClipboardShortcutCount: Int?
     private var editorContext: EditorFocusContext?
-    private var snapshot: ClipboardSnapshot?
-    /// The pasteboard state ReTyper caused last; restore only if nobody changed it since.
-    private var expectedChangeCount: Int?
-    private var didPaste = false
+    private let clipboard = ClipboardSession { KeyboardMonitor.shared?.clipboardShortcutCount }
 
     init(pid: pid_t, keyDownCount: Int) {
         self.pid = pid
         startKeyDownCount = keyDownCount
         startRevision = KeyboardMonitor.shared?.contextRevision
-        startClipboardShortcutCount = KeyboardMonitor.shared?.clipboardShortcutCount
     }
 
     func selection() -> TextSelection? {
@@ -71,11 +66,7 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
 
     func copySelection() -> String? {
         guard contextIsUnchanged(), !isSecureField() else { return nil }
-        let before = onMain { () -> Int in
-            let pasteboard = NSPasteboard.general
-            if snapshot == nil { snapshot = ClipboardSnapshot(pasteboard) }
-            return pasteboard.changeCount
-        }
+        let before = onMain { clipboard.prepareForCopy() }
         KeyboardMonitor.press(keyCode: CGKeyCode(kVK_ANSI_C), flags: .maskCommand)
 
         // A native Copy can be followed by a second renderer write (for example OpenChamber).
@@ -90,12 +81,11 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
                 let count = pasteboard.changeCount
                 let text = pasteboard.string(forType: .string)
                 // Do not combine a value from one generation with another generation's count.
-                return pasteboard.changeCount == count ? (count, text) : (pasteboard.changeCount, nil)
+                let state = pasteboard.changeCount == count ? (count, text) : (pasteboard.changeCount, nil)
+                if state.0 != before { clipboard.expectedChangeCount = state.0 }
+                return state
             }
-            if state.count != before {
-                expectedChangeCount = state.count
-                sawChange = true
-            }
+            if state.count != before { sawChange = true }
             if copy.observe(changeCount: state.count, hasText: state.text != nil,
                             now: ProcessInfo.processInfo.systemUptime) { return state.text }
         }
@@ -104,9 +94,9 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
     }
 
     func paste(_ text: String) {
-        onMain { expectedChangeCount = ClipboardSnapshot.writeTemporary(text, to: NSPasteboard.general) }
+        onMain { clipboard.writeTemporary(text) }
         KeyboardMonitor.press(keyCode: CGKeyCode(kVK_ANSI_V), flags: .maskCommand)
-        didPaste = true
+        onMain { clipboard.didPaste() }
     }
 
     func contextIsUnchanged() -> Bool {
@@ -130,9 +120,9 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
         guard editorContext != nil, contextIsUnchanged(), !isSecureField() else { return .unavailable }
         let initial = onMain { () -> (Int, UUID?) in
             let pb = NSPasteboard.general
-            if snapshot == nil { snapshot = ClipboardSnapshot(pb) }
+            let before = clipboard.prepareForCopy()
             let previous = pb.data(forType: .init("org.chromium.web-custom-data")).flatMap(EditorCopyMetadata.decode)?.id
-            return (pb.changeCount, previous)
+            return (before, previous)
         }
         guard contextIsUnchanged(), !isSecureField() else { return .unavailable }
         KeyboardMonitor.press(keyCode: CGKeyCode(kVK_ANSI_C), flags: .maskCommand)
@@ -152,7 +142,7 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
                 let text = items[0].string(forType: .string)
                 guard pb.changeCount == count else { return nil }
                 // Only restore a clipboard generation carrying the editor's source marker.
-                expectedChangeCount = count
+                clipboard.expectedChangeCount = count
                 guard let metadata, metadata.id != initial.1, let text else { return nil }
                 return metadata.isFromEmptySelection ? .empty : .selection(text)
             }
@@ -164,33 +154,21 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
 
     func pasteEditorText(_ text: String) -> Bool {
         guard editorContext != nil, contextIsUnchanged(), !isSecureField(),
-              let expected = expectedChangeCount else { return false }
+              let expected = onMain({ clipboard.expectedChangeCount }) else { return false }
         let wrote = onMain { () -> Bool in
             guard NSPasteboard.general.changeCount == expected else { return false }
-            expectedChangeCount = ClipboardSnapshot.writeTemporary(text, to: .general)
+            clipboard.writeTemporary(text)
             return true
         }
         guard wrote, contextIsUnchanged(), !isSecureField(),
-              onMain({ NSPasteboard.general.changeCount == expectedChangeCount }) else { return false }
+              onMain({ NSPasteboard.general.changeCount == clipboard.expectedChangeCount }) else { return false }
         KeyboardMonitor.press(keyCode: CGKeyCode(kVK_ANSI_V), flags: .maskCommand)
-        didPaste = true
+        onMain { clipboard.didPaste() }
         return true
     }
 
-    /// Puts the user's clipboard back unless something else was copied in the meantime.
     func restoreClipboard() {
-        guard let snapshot, let expected = expectedChangeCount else { return }
-        // Give the target application time to read the paste (0.9.0 waited 500 ms as well).
-        let delay: TimeInterval = didPaste ? 0.5 : 0
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            guard KeyboardMonitor.shared?.clipboardShortcutCount == self.startClipboardShortcutCount else {
-                Logger.shared.log("Clipboard restore skipped: user copied or cut during replacement")
-                return
-            }
-            if !snapshot.restore(to: .general, ifUnchangedSince: expected) {
-                Logger.shared.log("Clipboard restore skipped: pasteboard changed by another copy")
-            }
-        }
+        onMain { clipboard.scheduleRestore() }
     }
 
     private func onMain<T>(_ work: () -> T) -> T {

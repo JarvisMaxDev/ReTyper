@@ -1,0 +1,77 @@
+{
+  "aborted" : null,
+  "date" : "2026-12-28T11:58:28Z",
+  "keyboardType" : 198,
+  "macOS" : "Version 26.6.2 (Build 25G83)",
+  "passed" : 3,
+  "results" : [
+    {
+      "after" : "ghbdtn",
+      "before" : "ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.PolishPro",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 11:58:18.157] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 11:58:18.194] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+        "[2026-12-28 11:58:18.616] Conversion: source=letters len=6 target=com.apple.keylayout.PolishPro",
+        "[2026-12-28 11:58:18.647] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.PolishPro\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 1,
+      "secondHotkeyAfter" : 0.21456599235534668,
+      "status" : "PASS",
+      "title" : "rapid double conversion with RTF"
+    },
+    {
+      "after" : "ghbdtn",
+      "before" : "ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.PolishPro",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 11:58:21.228] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 11:58:21.265] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+        "[2026-12-28 11:58:22.658] Conversion: source=letters len=6 target=com.apple.keylayout.PolishPro",
+        "[2026-12-28 11:58:22.702] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.PolishPro\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 2,
+      "secondHotkeyAfter" : 1.2124998569488525,
+      "status" : "PASS",
+      "title" : "control: second conversion after the restore"
+    },
+    {
+      "after" : "ghbdtn",
+      "before" : "ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.PolishPro",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 11:58:25.361] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 11:58:25.398] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+        "[2026-12-28 11:58:25.821] Conversion: source=letters len=6 target=com.apple.keylayout.PolishPro",
+        "[2026-12-28 11:58:25.853] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.PolishPro\")",
+        "[2026-12-28 11:58:26.393] Clipboard restore skipped: pasteboard changed by another copy"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 3,
+      "secondHotkeyAfter" : 0.23283898830413818,
+      "status" : "PASS",
+      "title" : "foreign copy after a rapid pair is kept"
+    }
+  ],
+  "total" : 3
+}
