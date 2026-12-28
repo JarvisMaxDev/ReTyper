@@ -13,11 +13,17 @@ FAILED=0
 APP_PID="" EDITOR_PID="" TEXT_PID=""
 mkdir -p "$OUT" "$BUILD"
 
-# Stop only what this run started.
+# Stop only what this run started. The apps quit normally: macOS reopens an app that was killed
+# by a signal after the next login, and the next run would find it in its way.
 cleanup() {
     local rc=$?
     trap - EXIT
-    for pid in $EDITOR_PID $TEXT_PID $APP_PID; do kill -TERM "$pid" 2>/dev/null || true; done
+    for pid in $EDITOR_PID $TEXT_PID; do
+        osascript -l JavaScript -e "ObjC.import('AppKit'); \$.NSRunningApplication.runningApplicationWithProcessIdentifier($pid).terminate" > /dev/null 2>&1 || true
+        for _ in {1..20}; do kill -0 "$pid" 2>/dev/null || break; sleep 0.25; done
+        kill -TERM "$pid" 2>/dev/null || true
+    done
+    [[ -z "$APP_PID" ]] || kill -TERM "$APP_PID" 2>/dev/null || true
     exit "$rc"
 }
 trap cleanup EXIT
@@ -132,7 +138,7 @@ JSON
     sleep 5
     check_report editor 9 bash "$STAND/run-editor-recovery.sh" "$EDITOR_PID" "$FILES/repro.txt" "$OUT/editor" 1
 
-    open -g -a TextEdit "$FILES/native-probe.txt"
+    open -g -F -a TextEdit "$FILES/native-probe.txt"
     for _ in {1..20}; do TEXT_PID="$(pgrep -x TextEdit || true)"; [[ -n "$TEXT_PID" ]] && break; sleep 0.5; done
     sleep 1
     guards() { local name="$1"; shift; bash "$STAND/run-editor-guards.sh" "$EDITOR_PID" "$FILES/repro.txt" "$OUT/$name" "$TEXT_PID" "$FILES/native-probe.txt" "$@"; }
