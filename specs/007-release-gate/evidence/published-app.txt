@@ -1,0 +1,21 @@
+ProductName:		macOS ProductVersion:		26.6.2 BuildVersion:		25G83 
+Xcode 27.1 Build version 27A9275 
+Revision files: 69e8de2b7440
+x86_64 arm64
+PASS native
+    12/12
+PASS recipient
+    4/4
+PASS rapid
+    3/3
+PASS rapid--copy-race
+    3/3
+PASS copy-race
+    1/1
+PASS secure-input
+    1/1
+PASS secure-field
+    1/1
+PASS log has no test text
+rc=0
+a99c5527f4282fe72773b08fe72d066195085e35640e11236843120fce49496c  ReTyper.app/Contents/MacOS/ReTyper

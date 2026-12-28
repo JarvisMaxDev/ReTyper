@@ -1,0 +1,94 @@
+{
+  "exitCode" : 0,
+  "expected" : [
+    "find",
+    "terminal",
+    "typing",
+    "field-change",
+    "app-change",
+    "round-trip",
+    "foreign-copy",
+    "ordinary-editor-global-secure"
+  ],
+  "reason" : "8\/8 passed",
+  "results" : [
+    {
+      "clipboardUnchanged" : true,
+      "context" : {
+        "classes" : [
+          "input"
+        ],
+        "role" : "AXTextArea"
+      },
+      "outcome" : "[2026-12-28 18:15:25.057] Replacement outcome: layoutOnly(reason: \"editor field not supported or context changed\")",
+      "scenario" : "find",
+      "status" : "pass",
+      "treeRequestedByStand" : false
+    },
+    {
+      "clipboardUnchanged" : true,
+      "context" : {
+        "classes" : [
+          "xterm-helper-textarea"
+        ],
+        "role" : "AXTextField"
+      },
+      "outcome" : "[2026-12-28 18:15:28.102] Replacement outcome: layoutOnly(reason: \"editor field not supported or context changed\")",
+      "scenario" : "terminal",
+      "status" : "pass",
+      "treeRequestedByStand" : false
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 18:15:29.992] Replacement outcome: layoutOnly(reason: \"context changed\")",
+      "scenario" : "typing",
+      "status" : "pass",
+      "treeRequestedByStand" : false
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 18:15:31.788] Replacement outcome: layoutOnly(reason: \"context changed\")",
+      "scenario" : "field-change",
+      "status" : "pass",
+      "treeRequestedByStand" : false
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 18:15:33.571] Replacement outcome: layoutOnly(reason: \"context changed\")",
+      "scenario" : "app-change",
+      "status" : "pass",
+      "treeRequestedByStand" : false
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 18:15:35.686] Replacement outcome: layoutOnly(reason: \"context changed\")",
+      "scenario" : "round-trip",
+      "status" : "pass",
+      "treeRequestedByStand" : false
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 18:15:37.969] Replacement outcome: layoutOnly(reason: \"editor: copy unverified\")",
+      "scenario" : "foreign-copy",
+      "status" : "pass",
+      "treeRequestedByStand" : false
+    },
+    {
+      "outcome" : "[2026-12-28 18:15:40.879] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "scenario" : "ordinary-editor-global-secure",
+      "status" : "pass",
+      "systemSuppressedHotkey" : false,
+      "treeRequestedByStand" : false
+    }
+  ]
+}
