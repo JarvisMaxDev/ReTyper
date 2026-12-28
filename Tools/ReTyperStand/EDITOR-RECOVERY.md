@@ -66,13 +66,31 @@ bash Tools/ReTyperStand/run.sh --secure-field
 кем-то другим: драйвер откажется, чтобы не снимать чужой режим.
 
 ```bash
-swiftc -O Tools/ReTyperStand/EditorRecoveryGuards.swift -o Tools/ReTyperStand/build/editor-recovery-guards
-Tools/ReTyperStand/build/editor-recovery-guards CODE_PID /absolute/test/repro.txt /absolute/output TEXTEDIT_PID /absolute/native-probe.txt
+bash Tools/ReTyperStand/run-editor-guards.sh CODE_PID /absolute/test/repro.txt /absolute/output TEXTEDIT_PID /absolute/native-probe.txt
+bash Tools/ReTyperStand/run-editor-guards.sh --self-test
 ```
 
 Нужны два собственных окна: обычный редактор и plain-text документ TextEdit. Проверяются поиск,
 терминальная панель, ввод/смена поля/приложения/уход-возврат во время копирования, чужое изменение
 clipboard и системный защищённый ввод. Защищённый режим снимается самим драйвером.
+
+В отдельном профиле VS Code задать `"security.workspace.trust.enabled": false`: иначе терминальная панель
+открывает диалог доверия, и фокус получает его кнопка.
+
+Перед каждым случаем драйвер подтверждает окно, фокус в самом редакторе и сохранённый исходный текст.
+Если дерева доступности ещё нет, он запрашивает его сам (`treeRequestedByStand`), поэтому первую замену
+после запуска проверяет только `run-editor-recovery.sh`. `--scenario=NAME` запускает один случай.
+
+| Итог | Смысл | Код выхода |
+|---|---|---|
+| `pass` у всего набора (8, с `--window-only` 2, с `--secure-only` 1) | проверено | 0 |
+| `fail` | ReTyper сделал не то | 1 |
+| `setup` | редактор, окно или поле не удалось подготовить | 2 |
+| `not-injected` | хоткей или вмешательство не состоялись, проверки не было | 2 |
+| `aborted`, неполный или пустой набор | прогон прерван | 2 |
+
+Причина записывается в `reason` в `report.json`. `--self-test` проверяет эти правила и настоящий код
+выхода без редактора.
 
 Для смены окна внутри одного процесса открыть второе тестовое окно VS Code с файлом
 `window-target.txt` рядом с `repro.txt`, содержащим ровно `untouched-target` и один перенос строки.

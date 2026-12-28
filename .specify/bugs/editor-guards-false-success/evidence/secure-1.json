@@ -1,0 +1,16 @@
+{
+  "exitCode" : 0,
+  "expected" : [
+    "ordinary-editor-global-secure"
+  ],
+  "reason" : "1\/1 passed",
+  "results" : [
+    {
+      "outcome" : "[2026-12-28 13:56:25.071] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "scenario" : "ordinary-editor-global-secure",
+      "status" : "pass",
+      "systemSuppressedHotkey" : false,
+      "treeRequestedByStand" : false
+    }
+  ]
+}

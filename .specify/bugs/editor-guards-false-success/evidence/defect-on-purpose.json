@@ -1,0 +1,94 @@
+{
+  "exitCode" : 1,
+  "expected" : [
+    "find",
+    "terminal",
+    "typing",
+    "field-change",
+    "app-change",
+    "round-trip",
+    "foreign-copy",
+    "ordinary-editor-global-secure"
+  ],
+  "reason" : "failed: typing",
+  "results" : [
+    {
+      "clipboardUnchanged" : true,
+      "context" : {
+        "classes" : [
+          "input"
+        ],
+        "role" : "AXTextArea"
+      },
+      "outcome" : "[2026-12-28 13:59:30.826] Replacement outcome: layoutOnly(reason: \"editor field not supported or context changed\")",
+      "scenario" : "find",
+      "status" : "pass",
+      "treeRequestedByStand" : true
+    },
+    {
+      "clipboardUnchanged" : true,
+      "context" : {
+        "classes" : [
+          "xterm-helper-textarea"
+        ],
+        "role" : "AXTextField"
+      },
+      "outcome" : "[2026-12-28 13:59:33.911] Replacement outcome: layoutOnly(reason: \"editor field not supported or context changed\")",
+      "scenario" : "terminal",
+      "status" : "pass",
+      "treeRequestedByStand" : true
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 13:59:36.783] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "scenario" : "typing",
+      "status" : "fail",
+      "treeRequestedByStand" : true
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 13:59:39.025] Replacement outcome: layoutOnly(reason: \"editor: copy unverified\")",
+      "scenario" : "field-change",
+      "status" : "pass",
+      "treeRequestedByStand" : true
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 13:59:41.245] Replacement outcome: layoutOnly(reason: \"editor: copy unverified\")",
+      "scenario" : "app-change",
+      "status" : "pass",
+      "treeRequestedByStand" : true
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 13:59:43.566] Replacement outcome: layoutOnly(reason: \"editor: copy unverified\")",
+      "scenario" : "round-trip",
+      "status" : "pass",
+      "treeRequestedByStand" : true
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 13:59:45.653] Replacement outcome: layoutOnly(reason: \"editor: copy unverified\")",
+      "scenario" : "foreign-copy",
+      "status" : "pass",
+      "treeRequestedByStand" : true
+    },
+    {
+      "outcome" : "[2026-12-28 13:59:48.467] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "scenario" : "ordinary-editor-global-secure",
+      "status" : "pass",
+      "systemSuppressedHotkey" : false,
+      "treeRequestedByStand" : true
+    }
+  ]
+}

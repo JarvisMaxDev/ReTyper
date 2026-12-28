@@ -1,0 +1,28 @@
+{
+  "exitCode" : 0,
+  "expected" : [
+    "window-change",
+    "foreign-editor-copy"
+  ],
+  "reason" : "2\/2 passed",
+  "results" : [
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 13:56:57.088] Replacement outcome: layoutOnly(reason: \"context changed\")",
+      "scenario" : "window-change",
+      "status" : "pass",
+      "treeRequestedByStand" : true
+    },
+    {
+      "clipboard" : true,
+      "injected" : true,
+      "otherField" : true,
+      "outcome" : "[2026-12-28 13:56:59.452] Replacement outcome: layoutOnly(reason: \"context changed\")",
+      "scenario" : "foreign-editor-copy",
+      "status" : "pass",
+      "treeRequestedByStand" : true
+    }
+  ]
+}

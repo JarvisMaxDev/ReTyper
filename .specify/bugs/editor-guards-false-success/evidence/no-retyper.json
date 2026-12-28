@@ -1,0 +1,14 @@
+{
+  "exitCode" : 2,
+  "expected" : [
+    "ordinary-editor-global-secure"
+  ],
+  "reason" : "setup failed: start; not run: ordinary-editor-global-secure",
+  "results" : [
+    {
+      "error" : "ReTyper is not running",
+      "scenario" : "start",
+      "status" : "setup"
+    }
+  ]
+}
