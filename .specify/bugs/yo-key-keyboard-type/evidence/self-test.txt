@@ -1,0 +1,18 @@
+PASS self-test: keyboard type 40 is ANSI
+PASS self-test: keyboard type 198 is ANSI
+PASS self-test: keyboard type 41 is ISO
+PASS self-test: keyboard type 199 is ISO
+PASS self-test: keyboard type 42 is JIS
+PASS self-test: keyboard type 0 is unknown
+PASS self-test: ANSI checks ` → ё and keeps §
+PASS self-test: ISO checks § → ё
+PASS self-test: ANSI and ISO are not skipped
+PASS self-test: JIS explains the limitation
+PASS self-test: unknown explains the limitation
+PASS self-test: ANSI set has 1...11 once each
+PASS self-test: ISO set has 1...11 once each
+PASS self-test: JIS set has 1...11 once each
+PASS self-test: unknown set has 1...11 once each
+rc=0
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.101 (0.103) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.101 (0.103) seconds

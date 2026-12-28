@@ -180,6 +180,15 @@ final class TextConverterTests: XCTestCase {
         XCTAssertEqual(convert("ё", try layouts("PolishPro", "RussianWin", keyboardType: 40)).converted, "`")
     }
 
+    /// § is not on an ANSI keyboard, so it cannot have been typed instead of ё.
+    func testYoKeyDependsOnTheKeyboardType() throws {
+        let ansi = try layouts("PolishPro", "RussianWin", keyboardType: 40)
+        XCTAssertEqual(convert("`", ansi).converted, "ё")
+        XCTAssertEqual(convert("§", ansi).converted, "§")
+        XCTAssertNil(convert("§", ansi).targetLayoutID)
+        XCTAssertEqual(convert("§", try layouts("PolishPro", "RussianWin", keyboardType: 41)).converted, "ё")
+    }
+
     func testUkrainianLegacyFollowsTheRealLayout() throws {
         XCTAssertEqual(convert("ghbdsn", try layouts("US", "Ukrainian", keyboardType: 40)).converted, "прівит")
     }

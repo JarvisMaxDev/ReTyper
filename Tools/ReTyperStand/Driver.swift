@@ -36,6 +36,98 @@ struct Scenario {
     var standOptions: [String: String] = [:]
     var expectedClipboardText: String? = nil
     var checksLayout = true
+    /// Why this machine cannot run the scenario; it is reported as skipped and never as passed.
+    var limitation: String? = nil
+}
+
+/// Which keys the physical keyboard has, according to the same system call ReTyper uses.
+/// Unlike ReTyper, the stand does not take an unknown type for ANSI.
+enum KeyboardFamily: String {
+    case ansi = "ANSI", iso = "ISO", jis = "JIS", unknown
+
+    init(keyboardType: Int) {
+        switch UInt32(KBGetLayoutType(Int16(truncatingIfNeeded: keyboardType))) {
+        case UInt32(kKeyboardANSI): self = .ansi
+        case UInt32(kKeyboardISO): self = .iso
+        case UInt32(kKeyboardJIS): self = .jis
+        default: self = .unknown
+        }
+    }
+}
+
+/// The key left of 1 prints ё on Russian – PC: ` on ANSI and § on ISO. Expectations are written
+/// by hand, not taken from ReTyper's conversion, so its regressions stay visible.
+func yoScenarios(_ family: KeyboardFamily) -> [Scenario] {
+    switch family {
+    case .ansi: return [
+        Scenario(number: 7, title: "` on PL (ANSI)", layout: latinLayout, text: "`",
+                 expectedText: "ё", expectedLayout: cyrillicLayout),
+        Scenario(number: 12, title: "§ on PL is no ANSI key", layout: latinLayout, text: "§",
+                 expectedText: "§", expectedLayout: cyrillicLayout,
+                 expectedOutcome: "layoutOnly(reason: \"nothing to convert\")"),
+    ]
+    case .iso: return [
+        Scenario(number: 7, title: "§ on PL (ISO)", layout: latinLayout, text: "§",
+                 expectedText: "ё", expectedLayout: cyrillicLayout),
+    ]
+    case .jis, .unknown: return [
+        Scenario(number: 7, title: "ё key", layout: latinLayout, text: "",
+                 expectedText: "ё", expectedLayout: cyrillicLayout,
+                 limitation: "no verified ё key for keyboard type \(family.rawValue); run on an ANSI or ISO keyboard"),
+    ]
+    }
+}
+
+/// Needs neither the stand app nor ReTyper.
+func selfTest() -> Int32 {
+    var failures = 0
+    func expect(_ name: String, _ condition: Bool) {
+        print(condition ? "PASS" : "FAIL", "self-test:", name)
+        if !condition { failures += 1 }
+    }
+    for (type, family) in [(40, KeyboardFamily.ansi), (198, .ansi), (41, .iso), (199, .iso), (42, .jis), (0, .unknown)] {
+        expect("keyboard type \(type) is \(family.rawValue)", KeyboardFamily(keyboardType: type) == family)
+    }
+    func table(_ family: KeyboardFamily) -> [String] { yoScenarios(family).map { "\($0.text ?? "") → \($0.expectedText)" } }
+    expect("ANSI checks ` → ё and keeps §", table(.ansi) == ["` → ё", "§ → §"])
+    expect("ISO checks § → ё", table(.iso) == ["§ → ё"])
+    expect("ANSI and ISO are not skipped", (yoScenarios(.ansi) + yoScenarios(.iso)).allSatisfy { $0.limitation == nil })
+    for family in [KeyboardFamily.jis, .unknown] {
+        expect("\(family.rawValue) explains the limitation", yoScenarios(family).allSatisfy { $0.limitation != nil })
+    }
+    for family in [KeyboardFamily.ansi, .iso, .jis, .unknown] {
+        let numbers = nativeScenarios(family).map(\.number)
+        expect("\(family.rawValue) set has 1...11 once each", numbers.filter { $0 <= 11 }.sorted() == Array(1...11))
+    }
+    return failures == 0 ? 0 : 1
+}
+
+func nativeScenarios(_ family: KeyboardFamily) -> [Scenario] {
+    [
+        Scenario(number: 1, title: "^) on PL", layout: latinLayout, text: "^)",
+                 expectedText: ":)", expectedLayout: cyrillicLayout),
+        Scenario(number: 2, title: "second press right after 1", layout: nil, text: nil,
+                 expectedText: "^)", expectedLayout: latinLayout, dependsOn: 1),
+        Scenario(number: 3, title: ":) on RU", layout: cyrillicLayout, text: ":)",
+                 expectedText: "^)", expectedLayout: latinLayout),
+        Scenario(number: 4, title: "Ghbdtn^) on PL", layout: latinLayout, text: "Ghbdtn^)",
+                 expectedText: "Привет:)", expectedLayout: cyrillicLayout),
+        Scenario(number: 5, title: "& on PL", layout: latinLayout, text: "&",
+                 expectedText: "?", expectedLayout: cyrillicLayout),
+        Scenario(number: 6, title: "))) unchanged, layout switches", layout: latinLayout, text: ")))",
+                 expectedText: ")))", expectedLayout: cyrillicLayout,
+                 expectedOutcome: "layoutOnly(reason: \"nothing to convert\")"),
+        Scenario(number: 8, title: "last word mode: ок ^)", layout: latinLayout, text: "ок ^)", lastWord: true,
+                 expectedText: "ок :)", expectedLayout: cyrillicLayout),
+        Scenario(number: 9, title: "user selection ^) ^)", layout: latinLayout, text: "abc ^) ^)",
+                 selection: NSRange(location: 4, length: 5),
+                 expectedText: "abc :) :)", expectedLayout: cyrillicLayout),
+        Scenario(number: 10, title: "empty field", layout: latinLayout, text: "",
+                 expectedText: "", expectedLayout: cyrillicLayout,
+                 expectedOutcome: "layoutOnly(reason: \"nothing before caret\")"),
+        Scenario(number: 11, title: "RTF + text clipboard restored", layout: latinLayout, text: "^)",
+                 richClipboard: true, expectedText: ":)", expectedLayout: cyrillicLayout),
+    ] + yoScenarios(family)
 }
 
 let recipientScenarios = [
@@ -53,6 +145,9 @@ let recipientScenarios = [
              expectedLayout: cyrillicLayout, expectedOutcome: "layoutOnly(",
              standOptions: ["foreignWriteOnShrink": "true"], expectedClipboardText: "copied-by-someone-else"),
 ]
+
+let keyboardFamily = KeyboardFamily(keyboardType: Int(LMGetKbdType()))
+if CommandLine.arguments.contains("--self-test") { exit(selfTest()) }
 
 let scenarios: [Scenario] = CommandLine.arguments.contains("--recipient") ? recipientScenarios : CommandLine.arguments.contains("--rapid") ? [
     Scenario(number: 1, title: "rapid double conversion with RTF", layout: latinLayout,
@@ -74,33 +169,7 @@ let scenarios: [Scenario] = CommandLine.arguments.contains("--recipient") ? reci
     Scenario(number: 1, title: "real NSSecureTextField is never copied or replaced", layout: latinLayout,
              text: "ghbdtn", richClipboard: true, expectedText: "ghbdtn", expectedLayout: cyrillicLayout,
              expectedOutcome: "layoutOnly(reason: \"secure field\")"),
-] : [
-    Scenario(number: 1, title: "^) on PL", layout: latinLayout, text: "^)",
-             expectedText: ":)", expectedLayout: cyrillicLayout),
-    Scenario(number: 2, title: "second press right after 1", layout: nil, text: nil,
-             expectedText: "^)", expectedLayout: latinLayout, dependsOn: 1),
-    Scenario(number: 3, title: ":) on RU", layout: cyrillicLayout, text: ":)",
-             expectedText: "^)", expectedLayout: latinLayout),
-    Scenario(number: 4, title: "Ghbdtn^) on PL", layout: latinLayout, text: "Ghbdtn^)",
-             expectedText: "Привет:)", expectedLayout: cyrillicLayout),
-    Scenario(number: 5, title: "& on PL", layout: latinLayout, text: "&",
-             expectedText: "?", expectedLayout: cyrillicLayout),
-    Scenario(number: 6, title: "))) unchanged, layout switches", layout: latinLayout, text: ")))",
-             expectedText: ")))", expectedLayout: cyrillicLayout,
-             expectedOutcome: "layoutOnly(reason: \"nothing to convert\")"),
-    Scenario(number: 7, title: "§ on PL (ISO)", layout: latinLayout, text: "§",
-             expectedText: "ё", expectedLayout: cyrillicLayout),
-    Scenario(number: 8, title: "last word mode: ок ^)", layout: latinLayout, text: "ок ^)", lastWord: true,
-             expectedText: "ок :)", expectedLayout: cyrillicLayout),
-    Scenario(number: 9, title: "user selection ^) ^)", layout: latinLayout, text: "abc ^) ^)",
-             selection: NSRange(location: 4, length: 5),
-             expectedText: "abc :) :)", expectedLayout: cyrillicLayout),
-    Scenario(number: 10, title: "empty field", layout: latinLayout, text: "",
-             expectedText: "", expectedLayout: cyrillicLayout,
-             expectedOutcome: "layoutOnly(reason: \"nothing before caret\")"),
-    Scenario(number: 11, title: "RTF + text clipboard restored", layout: latinLayout, text: "^)",
-             richClipboard: true, expectedText: ":)", expectedLayout: cyrillicLayout),
-]
+] : nativeScenarios(keyboardFamily)
 
 // MARK: - Helpers
 
@@ -312,6 +381,11 @@ for scenario in scenarios {
         print("SKIP \(scenario.number). \(scenario.title) — scenario \(dependency) did not pass")
         continue
     }
+    if let limitation = scenario.limitation {
+        results.append(["scenario": scenario.number, "title": scenario.title, "status": "SKIP", "problems": [limitation]])
+        print("SKIP \(scenario.number). \(scenario.title) — \(limitation)")
+        continue
+    }
     setLastWord(scenario.lastWord)
     if let layout = scenario.layout, !selectLayout(layout) { aborted = "cannot select \(layout)"; break }
     if let text = scenario.text {
@@ -469,7 +543,7 @@ let passed = results.filter { $0["status"] as? String == "PASS" }.count
 let report: [String: Any] = [
     "date": ISO8601DateFormatter().string(from: Date()),
     "macOS": ProcessInfo.processInfo.operatingSystemVersionString,
-    "keyboardType": Int(LMGetKbdType()),
+    "keyboardType": Int(LMGetKbdType()), "keyboardFamily": keyboardFamily.rawValue,
     "results": results, "passed": passed, "total": scenarios.count,
     "aborted": aborted ?? NSNull(),
 ]

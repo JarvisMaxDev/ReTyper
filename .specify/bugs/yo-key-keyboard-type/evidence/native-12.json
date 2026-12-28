@@ -1,0 +1,250 @@
+{
+  "aborted" : null,
+  "date" : "2026-12-28T14:02:25Z",
+  "keyboardFamily" : "ANSI",
+  "keyboardType" : 198,
+  "macOS" : "Version 26.6.2 (Build 25G83)",
+  "passed" : 12,
+  "results" : [
+    {
+      "after" : ":)",
+      "before" : "^)",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : ":)",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:01:52.731] Conversion: source=layout-only symbols len=2 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:01:52.775] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 1,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "^) on PL"
+    },
+    {
+      "after" : "^)",
+      "before" : ":)",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "^)",
+      "layoutAfter" : "com.apple.keylayout.PolishPro",
+      "layoutBefore" : "com.apple.keylayout.RussianWin",
+      "log" : [
+        "[2026-12-28 14:01:55.454] Conversion: source=current layout len=2 target=com.apple.keylayout.PolishPro",
+        "[2026-12-28 14:01:55.489] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.PolishPro\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 2,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "second press right after 1"
+    },
+    {
+      "after" : "^)",
+      "before" : ":)",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "^)",
+      "layoutAfter" : "com.apple.keylayout.PolishPro",
+      "layoutBefore" : "com.apple.keylayout.RussianWin",
+      "log" : [
+        "[2026-12-28 14:01:58.049] Conversion: source=current layout len=2 target=com.apple.keylayout.PolishPro",
+        "[2026-12-28 14:01:58.087] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.PolishPro\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 3,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : ":) on RU"
+    },
+    {
+      "after" : "Привет:)",
+      "before" : "Ghbdtn^)",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "Привет:)",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:00.826] Conversion: source=letters len=8 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:02:00.862] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 4,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "Ghbdtn^) on PL"
+    },
+    {
+      "after" : "?",
+      "before" : "&",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "?",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:03.664] Conversion: source=layout-only symbols len=1 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:02:03.700] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 5,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "& on PL"
+    },
+    {
+      "after" : ")))",
+      "before" : ")))",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : ")))",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:06.359] Conversion: source=current layout len=3 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:02:06.391] Replacement outcome: layoutOnly(reason: \"nothing to convert\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 6,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "))) unchanged, layout switches"
+    },
+    {
+      "after" : "ок :)",
+      "before" : "ок ^)",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ок :)",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:09.092] Conversion: source=layout-only symbols len=2 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:02:09.130] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 8,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "last word mode: ок ^)"
+    },
+    {
+      "after" : "abc :) :)",
+      "before" : "abc ^) ^)",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "abc :) :)",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:11.897] Conversion: source=layout-only symbols len=5 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:02:11.927] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 9,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "user selection ^) ^)"
+    },
+    {
+      "after" : "",
+      "before" : "",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:14.392] Replacement outcome: layoutOnly(reason: \"nothing before caret\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 10,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "empty field"
+    },
+    {
+      "after" : ":)",
+      "before" : "^)",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : ":)",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:17.231] Conversion: source=layout-only symbols len=2 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:02:17.258] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 11,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "RTF + text clipboard restored"
+    },
+    {
+      "after" : "ё",
+      "before" : "`",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ё",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:19.989] Conversion: source=layout-only symbols len=1 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:02:20.029] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 7,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "` on PL (ANSI)"
+    },
+    {
+      "after" : "§",
+      "before" : "§",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "§",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 14:02:22.616] Conversion: source=current layout len=1 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 14:02:22.653] Replacement outcome: layoutOnly(reason: \"nothing to convert\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 12,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "§ on PL is no ANSI key"
+    }
+  ],
+  "total" : 12
+}
