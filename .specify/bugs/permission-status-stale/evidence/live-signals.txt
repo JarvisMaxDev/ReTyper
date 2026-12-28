@@ -1,0 +1,20 @@
+Signals read every second inside one running ReTyper process (diagnostic build), macOS 26.6.2.
+passive/active: can a keyboard tap be created now. The other columns are macOS permission queries.
+
+started without access, then Accessibility granted:
+   4 ax=false listen=false hid=1 post=false passive=nil active=nil front=true
+   3 ax=false listen=false hid=1 post=false passive=nil active=nil front=false
+   7 ax=true  listen=false hid=1 post=false passive=on  active=on  front=false
+
+started with access, withdrawn, granted again:
+   6 ax=true  listen=true  hid=0 post=true  passive=on  active=on  front=false
+   2 ax=false listen=true  hid=0 post=true  passive=nil active=nil front=false
+   9 ax=true  listen=true  hid=0 post=true  passive=on  active=on  front=false
+
+only Input Monitoring granted:
+  10 ax=false listen=false hid=1 post=false passive=nil active=nil front=false
+   5 ax=false listen=false hid=1 post=false passive=on  active=nil front=false
+
+another quick withdraw and grant, AXIsProcessTrusted stays outdated:
+   2 ax=false listen=false hid=1 post=false passive=nil active=nil front=false
+   9 ax=false listen=false hid=1 post=false passive=on  active=on  front=false

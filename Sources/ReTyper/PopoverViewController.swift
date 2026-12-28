@@ -117,9 +117,8 @@ final class PopoverViewController: NSViewController {
     // MARK: - Row Builders
     
     private func makePermissionStatusRow() -> NSView {
-        let accessOpts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): false] as CFDictionary
-        let hasAccessibility = AXIsProcessTrustedWithOptions(accessOpts)
-        let hasInputMonitoring = KeyboardMonitor.shared?.isRunning ?? false
+        let hasAccessibility = KeyboardMonitor.canTap(.defaultTap)
+        let hasInputMonitoring = KeyboardMonitor.canTap(.listenOnly)
         
         let container = NSStackView()
         container.orientation = .vertical

@@ -36,11 +36,21 @@ final class KeyboardMonitor {
         event.post(tap: .cghidEventTap)
     }, schedule: { delay, work in DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work) })
 
-    /// Whether the CGEventTap is installed and enabled
-    var isRunning: Bool {
-        guard let eventTap else { return false }
-        return CGEvent.tapIsEnabled(tap: eventTap)
+    /// Whether macOS allows a keyboard tap right now: a passive one needs Input Monitoring or
+    /// Accessibility, an active one needs Accessibility. Creating a tap is the only answer that follows
+    /// a change in System Settings: CGPreflightListenEventAccess keeps the old one until a relaunch,
+    /// and an existing tap is enabled without access while a ReTyper window, such as the panel, is active.
+    static func canTap(_ options: CGEventTapOptions) -> Bool {
+        guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .tailAppendEventTap, options: options,
+                                          eventsOfInterest: 1 << CGEventType.keyDown.rawValue,
+                                          callback: { _, _, event, _ in Unmanaged.passUnretained(event) },
+                                          userInfo: nil) else { return false }
+        CFMachPortInvalidate(tap)
+        return true
     }
+
+    var isRunning: Bool { eventTap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false }
+    var hasTerminalTap: Bool { terminalTap != nil }
 
     init() {
         KeyboardMonitor.shared = self

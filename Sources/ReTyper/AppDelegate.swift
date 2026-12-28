@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] _ in
             self?.keyboardMonitor.invalidateContext()
             self?.keyboardMonitor.setTerminalTarget(NSWorkspace.shared.frontmostApplication)
+            self?.updateMonitoring()
         }
         spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
@@ -58,11 +59,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         keyboardMonitor.setTerminalTarget(NSWorkspace.shared.frontmostApplication)
         
-        // If monitor didn't start, prompt for Input Monitoring and retry
-        if !keyboardMonitor.isRunning {
-            promptInputMonitoring()
-            startRetryTimer()
-        }
+        if !KeyboardMonitor.canTap(.listenOnly) { promptInputMonitoring() }
+        updateMonitoring()
         
         // Start observing layout changes
         layoutManager.startObserving()
@@ -285,26 +283,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     
-    /// Retry starting the keyboard monitor every 3 seconds until it succeeds
-    private func startRetryTimer() {
-        retryTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { [weak self] timer in
-            guard let self = self else { timer.invalidate(); return }
-            
-            if self.keyboardMonitor.isRunning {
-                timer.invalidate()
-                self.retryTimer = nil
-                return
-            }
-            
-            Logger.shared.log("🔄 Retrying keyboard monitor start...")
-            self.keyboardMonitor.start()
-            
-            if self.keyboardMonitor.isRunning {
-                Logger.shared.log("✅ Keyboard monitor started successfully!")
-                timer.invalidate()
-                self.retryTimer = nil
-            }
+    /// Permissions can be granted in any order and withdrawn later. Listen only while macOS allows it.
+    private func updateMonitoring() {
+        guard KeyboardMonitor.canTap(.listenOnly) else {
+            guard retryTimer == nil else { return }
+            Logger.shared.log("⚠️ No keyboard access, waiting for permission")
+            keyboardMonitor.stop()
+            retryTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { [weak self] _ in self?.updateMonitoring() }
+            return
         }
+        retryTimer?.invalidate()
+        retryTimer = nil
+        // The terminal tap also needs Accessibility, which may be granted after Input Monitoring.
+        guard !keyboardMonitor.isRunning || (!keyboardMonitor.hasTerminalTap && KeyboardMonitor.canTap(.defaultTap)) else { return }
+        keyboardMonitor.stop()
+        keyboardMonitor.start()
+        keyboardMonitor.setTerminalTarget(NSWorkspace.shared.frontmostApplication)
     }
     
     // MARK: - Sound
