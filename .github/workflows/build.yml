@@ -9,9 +9,13 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+
+      # The image picks the default Xcode; keep its version in the log of every build.
+      - name: Show toolchain
+        run: sw_vers && xcodebuild -version && swift --version
 
       - name: Run unit tests
         run: swift test --build-system native
@@ -86,7 +90,7 @@ jobs:
 
   release:
     needs: build
-    runs-on: macos-14
+    runs-on: macos-26
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: write

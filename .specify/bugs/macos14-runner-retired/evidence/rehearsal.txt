@@ -1,0 +1,25 @@
+Xcode 27.1
+build.yml
+clean
+path: PASS: resolved output is packaged instead of stale .build/debug
+path: PASS: failed build cannot package cached output
+path: PASS: missing output preserves the installed bundle
+pkg exit 0
+PASS: changing a signed plist invalidates the signature
+PASS: final DMG and ZIP match signed staging, versions, architectures and metadata
+PASS: rejects invalid-version without a success marker
+PASS: rejects missing-source without a success marker
+PASS: rejects a non-universal app
+PASS: rejects dmg-content and cleans staging/mount/marker
+PASS: rejects zip-signature and cleans staging/mount/marker
+PASS: the source app remains unchanged and validly signed
+warning: '--build-system native' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.
+unit exit 0: 	 Executed 132 tests, with 0 failures (0 unexpected) in 6.935 (6.946) seconds
+warning: '--build-system native' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.
+Validated DMG and ZIP for version 0.0.1; no publication performed.
+x/ReTyper.app signed
+x86_64 arm64
+    minos 12.0       sdk 27.0     minos 12.0       sdk 27.0 
+m/ReTyper.app signed
+x86_64 arm64
+    minos 12.0       sdk 27.0     minos 12.0       sdk 27.0 
