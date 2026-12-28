@@ -53,21 +53,20 @@ final class LoggerTests: XCTestCase {
         ])
     }
 
-    func testLoginItemFailuresLogOnlyBackendAndNumericCode() throws {
+    func testLoginItemFailuresLogOnlyTheNumericCode() throws {
         let marker = "SENSITIVE-FIXTURE-MARKER"
         let error = NSError(domain: marker, code: 42, userInfo: [
             NSLocalizedDescriptionKey: marker,
             NSFilePathErrorKey: "/fixture/\(marker)/agent.plist"
         ])
         let logger = Logger(fileURL: fileURL)
-        for legacy in [false, true] {
-            logger.log(SettingsManager.loginItemFailureMessage(error, legacy: legacy))
-        }
+        let item = LoginItem(state: { .disabled }, register: { throw error }, unregister: { throw error })
+        for enabled in [true, false] { _ = item.set(enabled: enabled) { logger.log($0) } }
         logger.flush()
 
         XCTAssertEqual(try messages(), [
-            "Login item update failed (backend=SMAppService, code=42)",
-            "Login item update failed (backend=LaunchAgent, code=42)"
+            "Login item update failed (code=42)", "Login item: requested=enabled state=disabled",
+            "Login item update failed (code=42)", "Login item: requested=disabled state=disabled"
         ])
         XCTAssertFalse(try String(contentsOf: fileURL, encoding: .utf8).contains(marker))
     }

@@ -80,8 +80,7 @@ final class StatusBarController {
             popover.performClose(sender)
         } else {
             guard let button = statusItem.button else { return }
-            // Load lazily so permission indicators reflect the started monitor.
-            _ = popoverVC.view
+            popoverVC.refresh()
             popover.contentSize = popoverVC.preferredContentSize
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             

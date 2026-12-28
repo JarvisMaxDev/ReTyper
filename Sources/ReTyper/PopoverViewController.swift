@@ -1,5 +1,6 @@
 import Cocoa
 import Carbon
+import ServiceManagement
 
 /// The popover view controller that displays all settings.
 /// Mimics the LangSwitcher-style dark popover UI.
@@ -9,6 +10,9 @@ final class PopoverViewController: NSViewController {
     private let layoutManager = LayoutManager.shared
     
     var onQuit: (() -> Void)?
+    /// The last switch of autostart did not take effect; shown until the panel is opened again.
+    private var autostartFailed = false
+    private var autostartNoteShown = false
     
     // MARK: - Lifecycle
     
@@ -57,17 +61,22 @@ final class PopoverViewController: NSViewController {
         stack.layoutSubtreeIfNeeded()
         let height = stack.fittingSize.height
         self.preferredContentSize = NSSize(width: 340, height: height)
-        view.frame = NSRect(x: 0, y: 0, width: 340, height: height)
+        // The popover chooses the origin; resetting it would shift the rows out of the panel.
+        view.setFrameSize(NSSize(width: 340, height: height))
     }
     
     // MARK: - Section Builders
     
     private func buildGeneralSection() -> [NSView] {
+        let autostart = settings.autostartState
+        let note = autostartNote(autostart)
+        autostartNoteShown = note != nil
         return [
             makeToggleRow(
                 title: "Autostart After Login",
-                isOn: settings.autostartAfterLogin,
-                action: #selector(toggleAutostart(_:))
+                isOn: autostart == .enabled,
+                action: #selector(toggleAutostart(_:)),
+                note: note
             ),
             makeToggleRow(
                 title: "Play Switching Sound",
@@ -182,7 +191,15 @@ final class PopoverViewController: NSViewController {
         return row
     }
     
-    private func makeToggleRow(title: String, isOn: Bool, action: Selector) -> NSView {
+    private func autostartNote(_ state: LoginItemState) -> String? {
+        switch state {
+        case .needsApproval: return "Allow in Settings →"
+        case .unknown: return "State unknown"
+        case .enabled, .disabled: return autostartFailed ? "Could not change" : nil
+        }
+    }
+    
+    private func makeToggleRow(title: String, isOn: Bool, action: Selector, note: String? = nil) -> NSView {
         let row = makeRowContainer()
         
         let label = NSTextField(labelWithString: title)
@@ -207,6 +224,19 @@ final class PopoverViewController: NSViewController {
             toggle.centerYAnchor.constraint(equalTo: row.centerYAnchor),
             row.heightAnchor.constraint(equalToConstant: 36),
         ])
+        
+        if let note {
+            let noteLabel = NSTextField(labelWithString: note)
+            noteLabel.font = .systemFont(ofSize: 11)
+            noteLabel.textColor = .systemRed
+            noteLabel.translatesAutoresizingMaskIntoConstraints = false
+            noteLabel.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(openLoginItemsSettings)))
+            row.addSubview(noteLabel)
+            NSLayoutConstraint.activate([
+                noteLabel.trailingAnchor.constraint(equalTo: toggle.leadingAnchor, constant: -8),
+                noteLabel.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+            ])
+        }
         
         return row
     }
@@ -415,6 +445,12 @@ final class PopoverViewController: NSViewController {
         return Unmanaged<CFString>.fromOpaque(namePtr).takeUnretainedValue() as String
     }
     
+    /// Permissions and login items change outside the app, so every opening reads them again.
+    func refresh() {
+        autostartFailed = false
+        rebuildUI()
+    }
+    
     private func rebuildUI() {
         // Remove all subviews and rebuild
         for subview in view.subviews {
@@ -557,7 +593,11 @@ final class PopoverViewController: NSViewController {
     // MARK: - Actions
     
     @objc private func toggleAutostart(_ sender: NSSwitch) {
-        settings.autostartAfterLogin = sender.state == .on
+        let wanted: LoginItemState = sender.state == .on ? .enabled : .disabled
+        let actual = settings.setAutostart(wanted == .enabled)
+        autostartFailed = actual != wanted
+        // The switch must not keep a position that macOS did not accept, nor an outdated note.
+        if autostartFailed || autostartNoteShown { rebuildUI() }
     }
     
     @objc private func toggleSound(_ sender: NSSwitch) {
@@ -595,6 +635,10 @@ final class PopoverViewController: NSViewController {
     
     @objc private func openInputMonitoringSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
+    }
+    
+    @objc private func openLoginItemsSettings() {
+        if #available(macOS 13.0, *) { SMAppService.openSystemSettingsLoginItems() }
     }
     
     @objc private func openReleasesPage() {

@@ -1,0 +1,36 @@
+ProductName:		macOS ProductVersion:		26.6.2 BuildVersion:		25G83 
+Xcode 27.1 Build version 27A9275 
+Revision files: 46791fd78eff
+PASS unit
+	 Executed 158 tests, with 0 failures (0 unexpected) in 7.535 (7.546) seconds
+PASS stand-self-test
+PASS guards-self-test
+PASS build-path
+PASS package
+PASS build
+~/retyper-lab/rt11/ReTyper-universal: x86_64 arm64, minos 12.0, SDK 27.0
+PASS native
+    12/12
+PASS recipient
+    4/4
+PASS rapid
+    3/3
+PASS rapid--copy-race
+    3/3
+PASS copy-race
+    1/1
+PASS secure-input
+    1/1
+PASS secure-field
+    1/1
+PASS terminal
+    23/23
+Editor process 3456, all: 338 3456 
+PASS editor
+    9/9
+PASS guards
+    8/8
+PASS guards-window
+    2/2
+PASS log has no test text
+rc=0
