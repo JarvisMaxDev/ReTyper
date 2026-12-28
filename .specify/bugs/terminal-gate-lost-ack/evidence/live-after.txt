@@ -1,0 +1,12 @@
+== after
+ALIVE secure after 0.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 0.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 2.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 4.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 8.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 15.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 30.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 60.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 150.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+ALIVE secure after 400.0 ms, replayed=true : replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+closed windows: 1

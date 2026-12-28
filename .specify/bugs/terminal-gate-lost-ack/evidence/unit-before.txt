@@ -1,0 +1,9 @@
+TerminalInputGateTests.swift:70: error: -[ReTyperTests.TerminalInputGateTests testRepeatedReleaseKeepsTheWatchdogOfAnUnacknowledgedReplay] : XCTAssertFalse failed
+TerminalInputGateTests.swift:71: error: -[ReTyperTests.TerminalInputGateTests testRepeatedReleaseKeepsTheWatchdogOfAnUnacknowledgedReplay] : XCTAssertEqual failed: ("0") is not equal to ("1")
+TerminalInputGateTests.swift:74: error: -[ReTyperTests.TerminalInputGateTests testRepeatedReleaseKeepsTheWatchdogOfAnUnacknowledgedReplay] : XCTAssertTrue failed
+TerminalInputGateTests.swift:78: error: -[ReTyperTests.TerminalInputGateTests testRepeatedReleaseKeepsTheWatchdogOfAnUnacknowledgedReplay] : XCTAssertTrue failed
+TerminalInputGateTests.swift:92: error: -[ReTyperTests.TerminalInputGateTests testRepeatedReleaseWithNewInputKeepsOrderAndFinishesOnce] : XCTAssertFalse failed
+TerminalInputGateTests.swift:93: error: -[ReTyperTests.TerminalInputGateTests testRepeatedReleaseWithNewInputKeepsOrderAndFinishesOnce] : XCTAssertEqual failed: ("0") is not equal to ("1")
+	 Executed 10 tests, with 6 failures (0 unexpected) in 0.087 (0.088) seconds
+	 Executed 10 tests, with 6 failures (0 unexpected) in 0.087 (0.088) seconds
+	 Executed 10 tests, with 6 failures (0 unexpected) in 0.087 (0.089) seconds

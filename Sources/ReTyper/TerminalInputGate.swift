@@ -43,6 +43,8 @@ final class TerminalInputGate {
     }
     func release() {
         holding = false
+        // Nothing new to deliver: the watchdog of the replay still in flight has to stay valid.
+        if queued.isEmpty, replaying > 0 { return }
         let events = queued; queued.removeAll(keepingCapacity: true)
         replaying += events.count
         let current = ticket

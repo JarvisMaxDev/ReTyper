@@ -54,6 +54,45 @@ final class TerminalInputGateTests: XCTestCase {
         XCTAssertFalse(gate.busy)
     }
 
+    /// Leaving the terminal releases the gate again and hides the replay from the disabled tap.
+    func testRepeatedReleaseKeepsTheWatchdogOfAnUnacknowledgedReplay() {
+        var delivered: [CGEvent] = []
+        var scheduled: [() -> Void] = []
+        var drained = 0
+        let gate = TerminalInputGate(deliver: { delivered.append($0) }, schedule: { _, f in scheduled.append(f) })
+        _ = gate.begin(); gate.onDrained = { drained += 1 }
+        _ = gate.deferEvent(event(0)); _ = gate.deferEvent(event(36))
+        gate.release(); gate.release()
+        XCTAssertTrue(gate.busy)
+        XCTAssertEqual(drained, 0)
+
+        scheduled.forEach { $0() }
+        XCTAssertFalse(gate.busy)
+        XCTAssertEqual(drained, 1)
+        XCTAssertEqual(delivered.map { $0.getIntegerValueField(.keyboardEventKeycode) }, [0, 36])
+
+        XCTAssertTrue(gate.begin())
+        gate.onDrained = { drained += 1 }
+        delivered.forEach { gate.acknowledgeReplay($0) }
+        scheduled.forEach { $0() }
+        XCTAssertTrue(gate.holding)
+        XCTAssertEqual(drained, 1)
+    }
+
+    func testRepeatedReleaseWithNewInputKeepsOrderAndFinishesOnce() {
+        var delivered: [CGEvent] = []
+        var scheduled: [() -> Void] = []
+        var drained = 0
+        let gate = TerminalInputGate(deliver: { delivered.append($0) }, schedule: { _, f in scheduled.append(f) })
+        _ = gate.begin(); gate.onDrained = { drained += 1 }
+        _ = gate.deferEvent(event(0)); gate.release()
+        _ = gate.deferEvent(event(36)); gate.release(); gate.release()
+        scheduled.forEach { $0() }
+        XCTAssertEqual(delivered.map { $0.getIntegerValueField(.keyboardEventKeycode) }, [0, 36])
+        XCTAssertFalse(gate.busy)
+        XCTAssertEqual(drained, 1)
+    }
+
     func testLargeBurstIsFlushedWithoutDroppingEvents() {
         var delivered: [CGEvent] = []
         let gate = TerminalInputGate(deliver: { delivered.append($0) }, schedule: { _, _ in })
