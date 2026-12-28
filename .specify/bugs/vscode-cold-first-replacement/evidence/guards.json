@@ -1,0 +1,72 @@
+[
+  {
+    "clipboardUnchanged" : true,
+    "context" : {
+      "classes" : [
+        "input"
+      ],
+      "role" : "AXTextArea"
+    },
+    "outcome" : "[2026-12-28 12:17:01.985] Replacement outcome: layoutOnly(reason: \"editor field not supported or context changed\")",
+    "pass" : true,
+    "scenario" : "find"
+  },
+  {
+    "clipboardUnchanged" : true,
+    "context" : {
+      "classes" : [
+        "xterm-helper-textarea"
+      ],
+      "role" : "AXTextField"
+    },
+    "outcome" : "[2026-12-28 12:17:05.685] Replacement outcome: layoutOnly(reason: \"editor field not supported or context changed\")",
+    "pass" : true,
+    "scenario" : "terminal"
+  },
+  {
+    "clipboard" : true,
+    "injected" : true,
+    "otherField" : true,
+    "outcome" : "[2026-12-28 12:17:08.046] Replacement outcome: layoutOnly(reason: \"context changed\")",
+    "pass" : true,
+    "scenario" : "typing"
+  },
+  {
+    "clipboard" : true,
+    "injected" : true,
+    "otherField" : true,
+    "outcome" : "[2026-12-28 12:17:10.718] Replacement outcome: layoutOnly(reason: \"context changed\")",
+    "pass" : true,
+    "scenario" : "field-change"
+  },
+  {
+    "clipboard" : true,
+    "injected" : true,
+    "otherField" : true,
+    "outcome" : "[2026-12-28 12:17:13.684] Replacement outcome: layoutOnly(reason: \"context changed\")",
+    "pass" : true,
+    "scenario" : "app-change"
+  },
+  {
+    "clipboard" : true,
+    "injected" : true,
+    "otherField" : true,
+    "outcome" : "[2026-12-28 12:17:16.459] Replacement outcome: layoutOnly(reason: \"context changed\")",
+    "pass" : true,
+    "scenario" : "round-trip"
+  },
+  {
+    "clipboard" : true,
+    "injected" : true,
+    "otherField" : true,
+    "outcome" : "[2026-12-28 12:17:19.479] Replacement outcome: layoutOnly(reason: \"editor: copy unverified\")",
+    "pass" : true,
+    "scenario" : "foreign-copy"
+  },
+  {
+    "outcome" : "[2026-12-28 12:17:23.370] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+    "pass" : true,
+    "scenario" : "ordinary-editor-global-secure",
+    "systemSuppressedHotkey" : false
+  }
+]

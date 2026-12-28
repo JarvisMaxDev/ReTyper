@@ -109,7 +109,18 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
     }
 
     /// Restricts the metadata exception to a concrete, non-terminal VS Code editor field.
+    /// A freshly started editor has no focused field until its accessibility tree is requested.
     func bindVSCodeEditor() -> Bool {
+        if FocusedText.focusedElement() == nil {
+            _ = FocusedText.requestAccessibility(pid: pid)
+            let ready = EditorFieldWait.run(
+                isBuilding: { FocusedText.isBuildingAccessibility(pid: pid) },
+                hasField: { FocusedText.focusedElement() != nil },
+                contextIsUnchanged: contextIsUnchanged,
+                pause: { usleep(20_000) })
+            Logger.shared.log("Editor accessibility: \(ready ? "ready" : "not ready")")
+            guard ready else { return false }
+        }
         guard contextIsUnchanged(), !isSecureField(),
               let context = EditorFocusContext.capture(pid: pid) else { return false }
         editorContext = context
@@ -225,7 +236,7 @@ struct ClipboardSnapshot {
 /// Read-only Accessibility queries about the focused field; nil means the field does not tell.
 enum FocusedText {
     /// Accessed only from the replacement queue.
-    private static var requestedAccessibility: [pid_t: Date] = [:]
+    private static var requestedAccessibility: [pid_t: (launched: Date, at: TimeInterval)] = [:]
 
     static func selection() -> TextSelection? {
         guard let element = focusedElement(),
@@ -244,13 +255,24 @@ enum FocusedText {
     }
 
     /// Electron apps build their accessibility tree only on request. Returns true once per launch.
+    /// VS Code treats a second request as a screen reader, so a successful one is never repeated.
     static func requestAccessibility(pid: pid_t) -> Bool {
         guard let launchDate = NSRunningApplication(processIdentifier: pid)?.launchDate,
-              requestedAccessibility[pid] != launchDate else { return false }
-        requestedAccessibility[pid] = launchDate
+              requestedAccessibility[pid]?.launched != launchDate else { return false }
         let error = AXUIElementSetAttributeValue(AXUIElementCreateApplication(pid),
                                                  "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        // A busy application may answer later; only a final answer ends the attempts.
+        if error != .cannotComplete {
+            requestedAccessibility[pid] = (launchDate, ProcessInfo.processInfo.systemUptime)
+        }
         return error == .success
+    }
+
+    /// Electron delays the tree by two seconds after the request (measured: 2.1 s).
+    static func isBuildingAccessibility(pid: pid_t) -> Bool {
+        guard let request = requestedAccessibility[pid],
+              request.launched == NSRunningApplication(processIdentifier: pid)?.launchDate else { return false }
+        return ProcessInfo.processInfo.systemUptime - request.at < 3
     }
 
     /// The focused element across all apps, including panels that do not activate their app.
@@ -268,6 +290,19 @@ enum FocusedText {
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
         return value
+    }
+}
+
+/// Waits for the field of an editor that is still building its accessibility tree.
+enum EditorFieldWait {
+    static func run(isBuilding: () -> Bool, hasField: () -> Bool, contextIsUnchanged: () -> Bool,
+                    pause: () -> Void) -> Bool {
+        while contextIsUnchanged() {
+            if hasField() { return true }
+            guard isBuilding() else { return false }
+            pause()
+        }
+        return false
     }
 }
 

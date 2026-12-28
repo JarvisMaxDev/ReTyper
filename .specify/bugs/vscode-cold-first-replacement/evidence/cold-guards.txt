@@ -1,0 +1,5 @@
+find PASS elapsed 2.55 clipboardUntouched true document true focus AXTextArea input Editor accessibility: ready | Replacement outcome: layoutOnly(reason: "editor field not supported or context changed")
+terminal PASS elapsed 2.40 clipboardUntouched true document true focus AXTextField xterm-helper-textarea Editor accessibility: ready | Replacement outcome: layoutOnly(reason: "editor field not supported or context changed")
+typing PASS elapsed 1.44 clipboardUntouched true document true focus nil  Editor accessibility: not ready | Replacement outcome: layoutOnly(reason: "editor field not supported or context changed")
+app-change PASS elapsed 1.29 clipboardUntouched true document true focus AXTextArea native-edit-context Editor accessibility: not ready | Replacement outcome: layoutOnly(reason: "editor field not supported or context changed")
+untouched

@@ -1,0 +1,161 @@
+{
+  "failure" : null,
+  "fixture" : "\/Users\/admin\/retyper-lab\/rt2\/w\/c1\/f\/repro.txt",
+  "passed" : 9,
+  "pid" : 1477,
+  "results" : [
+    {
+      "actual" : "prefix привет suffix",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : "prefix привет suffix",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.RussianWin",
+      "layoutAtOutcome" : "com.apple.keylayout.RussianWin",
+      "outcome" : "[2026-12-28 12:14:29.819] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "outcomeObservedAfterGestureSeconds" : 2.1516529583333295,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 3.1267805416666761,
+      "scenario" : "partial-forward"
+    },
+    {
+      "actual" : "prefix привет suffix",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : "prefix привет suffix",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.RussianWin",
+      "layoutAtOutcome" : "com.apple.keylayout.RussianWin",
+      "outcome" : "[2026-12-28 12:14:34.424] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "outcomeObservedAfterGestureSeconds" : 0.0494058333333669,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 1.031655416666581,
+      "scenario" : "partial-backward"
+    },
+    {
+      "actual" : "prefix привет suffix",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : "prefix привет suffix",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.RussianWin",
+      "layoutAtOutcome" : "com.apple.keylayout.RussianWin",
+      "outcome" : "[2026-12-28 12:14:37.917] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "outcomeObservedAfterGestureSeconds" : 0.067114624999931038,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 1.0051703750000343,
+      "scenario" : "partial-word-mode"
+    },
+    {
+      "actual" : "привет",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : "привет",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.RussianWin",
+      "layoutAtOutcome" : "com.apple.keylayout.RussianWin",
+      "outcome" : "[2026-12-28 12:14:39.806] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "outcomeObservedAfterGestureSeconds" : 0.0842200416666401,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 1.0418039166667086,
+      "scenario" : "whole-line"
+    },
+    {
+      "actual" : "ghbdtn",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : "ghbdtn",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.RussianWin",
+      "layoutAtOutcome" : "com.apple.keylayout.RussianWin",
+      "outcome" : "[2026-12-28 12:14:41.855] Replacement outcome: layoutOnly(reason: \"editor: nothing selected\")",
+      "outcomeObservedAfterGestureSeconds" : 0.090503041666693207,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 1.0714954166666075,
+      "scenario" : "line-start"
+    },
+    {
+      "actual" : "",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : "",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.RussianWin",
+      "layoutAtOutcome" : "com.apple.keylayout.RussianWin",
+      "outcome" : "[2026-12-28 12:14:43.732] Replacement outcome: layoutOnly(reason: \"editor: nothing selected\")",
+      "outcomeObservedAfterGestureSeconds" : 0.099567708333324845,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 1.0839227916666232,
+      "scenario" : "empty"
+    },
+    {
+      "actual" : "hello привет",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : "hello привет",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.RussianWin",
+      "layoutAtOutcome" : "com.apple.keylayout.RussianWin",
+      "outcome" : "[2026-12-28 12:14:45.701] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "outcomeObservedAfterGestureSeconds" : 0.18228991666671845,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 1.1707162499999413,
+      "scenario" : "last-word"
+    },
+    {
+      "actual" : ":)",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : ":)",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.RussianWin",
+      "layoutAtOutcome" : "com.apple.keylayout.RussianWin",
+      "outcome" : "[2026-12-28 12:14:47.617] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")",
+      "outcomeObservedAfterGestureSeconds" : 0.069530250000070737,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 1.0703617083332801,
+      "scenario" : "symbols"
+    },
+    {
+      "actual" : "ghbdtn",
+      "clipboard" : true,
+      "clipboardTrace" : [
+
+      ],
+      "expected" : "ghbdtn",
+      "iteration" : 1,
+      "layout" : true,
+      "layoutAfterDocumentSave" : "com.apple.keylayout.PolishPro",
+      "layoutAtOutcome" : "com.apple.keylayout.PolishPro",
+      "outcome" : "[2026-12-28 12:14:49.475] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.PolishPro\")",
+      "outcomeObservedAfterGestureSeconds" : 0.12478016666659641,
+      "pass" : true,
+      "savedDocumentObservedAfterGestureSeconds" : 1.0679319583332472,
+      "scenario" : "reverse"
+    }
+  ]
+}

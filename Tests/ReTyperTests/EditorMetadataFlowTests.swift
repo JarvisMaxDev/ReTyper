@@ -112,3 +112,34 @@ final class EditorMetadataFlowTests: XCTestCase {
         XCTAssertFalse(KeyboardMonitor.isClipboardShortcut(keyCode: 9, flags: .maskCommand))
     }
 }
+
+final class EditorFieldWaitTests: XCTestCase {
+    private var pauses = 0
+
+    private func wait(fieldAfter: Int?, buildingFor: Int, contextChangesAfter: Int = .max) -> Bool {
+        EditorFieldWait.run(isBuilding: { self.pauses < buildingFor },
+                            hasField: { fieldAfter.map { self.pauses >= $0 } ?? false },
+                            contextIsUnchanged: { self.pauses < contextChangesAfter },
+                            pause: { self.pauses += 1 })
+    }
+
+    func testFieldThatAppearsLaterIsAwaited() {
+        XCTAssertTrue(wait(fieldAfter: 100, buildingFor: 150))
+        XCTAssertEqual(pauses, 100)
+    }
+
+    func testMissingFieldEndsAtTheDeadline() {
+        XCTAssertFalse(wait(fieldAfter: nil, buildingFor: 150))
+        XCTAssertEqual(pauses, 150)
+    }
+
+    func testNoWaitWhenNothingWasRequested() {
+        XCTAssertFalse(wait(fieldAfter: nil, buildingFor: 0))
+        XCTAssertEqual(pauses, 0)
+    }
+
+    func testChangedContextStopsWaitingEvenIfAFieldAppears() {
+        XCTAssertFalse(wait(fieldAfter: 40, buildingFor: 150, contextChangesAfter: 40))
+        XCTAssertEqual(pauses, 40)
+    }
+}
