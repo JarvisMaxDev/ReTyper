@@ -18,7 +18,7 @@ jobs:
         run: sw_vers && xcodebuild -version && swift --version
 
       - name: Run unit tests
-        run: swift test --build-system native
+        run: swift test
 
       - name: Test build output selection
         run: bash scripts/test-build-path.sh
@@ -40,23 +40,8 @@ jobs:
           security add-trusted-cert -d -r trustRoot -p codeSign -k build.keychain /tmp/cert.p12 2>/dev/null || true
           rm /tmp/cert.p12
 
-      - name: Build (ARM64)
-        run: swift build --build-system native -c release --arch arm64 2>&1
-        env:
-          MACOSX_DEPLOYMENT_TARGET: "12.0"
-
-      - name: Build (x86_64)
-        run: swift build --build-system native -c release --arch x86_64 2>&1
-        env:
-          MACOSX_DEPLOYMENT_TARGET: "12.0"
-
-      - name: Create Universal Binary
-        run: |
-          lipo -create \
-            .build/arm64-apple-macosx/release/ReTyper \
-            .build/x86_64-apple-macosx/release/ReTyper \
-            -output ReTyper-universal
-          file ReTyper-universal
+      - name: Build universal binary
+        run: bash scripts/build-universal.sh ReTyper-universal
 
       - name: Create .app bundle
         run: |
@@ -123,22 +108,8 @@ jobs:
       - name: Install semantic-release
         run: npm install -g semantic-release @semantic-release/commit-analyzer @semantic-release/release-notes-generator@14.1.1 @semantic-release/github @semantic-release/exec conventional-changelog-conventionalcommits@9.3.1
 
-      - name: Build (ARM64)
-        run: swift build --build-system native -c release --arch arm64 2>&1
-        env:
-          MACOSX_DEPLOYMENT_TARGET: "12.0"
-
-      - name: Build (x86_64)
-        run: swift build --build-system native -c release --arch x86_64 2>&1
-        env:
-          MACOSX_DEPLOYMENT_TARGET: "12.0"
-
-      - name: Create Universal Binary
-        run: |
-          lipo -create \
-            .build/arm64-apple-macosx/release/ReTyper \
-            .build/x86_64-apple-macosx/release/ReTyper \
-            -output ReTyper-universal
+      - name: Build universal binary
+        run: bash scripts/build-universal.sh ReTyper-universal
 
       - name: Create .app bundle
         run: |

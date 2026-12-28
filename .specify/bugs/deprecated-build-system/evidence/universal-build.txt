@@ -1,0 +1,10 @@
+~/retyper-lab/rt9/u: x86_64 arm64, minos 12.0, SDK 27.0
+default, clean: rc=0 31s
+946042ca8d39eb9475d938c631a0007a375947ee  u
+~/retyper-lab/rt9/u2: x86_64 arm64, minos 12.0, SDK 27.0
+default, after an edit: rc=0 14s
+35b4a88445b2718257e840c5c70566388dd7405f  u2
+~/retyper-lab/rt9/un: x86_64 arm64, minos 12.0, SDK 27.0
+native: rc=0
+Unexpected arm64 build: arm64, minos 12.0 sdk 12.0 (expected minos 12.0 sdk 27.0)
+without the SDK flag: rc=1

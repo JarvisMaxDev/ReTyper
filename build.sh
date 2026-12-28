@@ -9,16 +9,11 @@ MACOS_DIR="$CONTENTS_DIR/MacOS"
 
 echo "🔨 Building..."
 cd "$PROJ_DIR"
-# Use the same engine for building and resolving its output directory. Xcode 27's new default
-# engine uses a different directory; the old hard-coded path can silently package a stale binary.
-BUILD_SYSTEM="${RETYPER_BUILD_SYSTEM:-native}"
-swift build --build-system "$BUILD_SYSTEM"
-BIN_DIR="$(swift build --build-system "$BUILD_SYSTEM" --show-bin-path)"
-test -x "$BIN_DIR/ReTyper" || { echo "Built executable not found: $BIN_DIR/ReTyper" >&2; exit 1; }
+BINARY="$(bash scripts/build-binary.sh debug)"
 
 echo "📦 Creating .app bundle..."
 mkdir -p "$MACOS_DIR"
-cp "$BIN_DIR/ReTyper" "$MACOS_DIR/ReTyper"
+cp "$BINARY" "$MACOS_DIR/ReTyper"
 cp "$APP_DIR/Contents/Info.plist" "$CONTENTS_DIR/Info.plist" 2>/dev/null || true
 
 echo "🎨 Copying resources..."

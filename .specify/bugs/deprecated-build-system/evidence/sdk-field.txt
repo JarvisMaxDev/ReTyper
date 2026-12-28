@@ -1,0 +1,17 @@
+warning: The x86_64 architecture is deprecated for your deployment target (macOS 27.0). You should update your ARCHS build setting to remove the x86_64 architecture.
+both out/Intermediates.noindex/ReTyper.build/Release/ReTyper-p.build/Objects-normal/arm64/Binary/ReTyper: rc=0 arm64  minos 12.0 sdk 12.0 
+both out/Intermediates.noindex/ReTyper.build/Release/ReTyper-p.build/Objects-normal/x86_64/Binary/ReTyper: rc=0 x86_64  minos 12.0 sdk 12.0 
+both out/Products/Release/ReTyper: rc=0 x86_64 arm64  minos 12.0 sdk 12.0 minos 12.0 sdk 12.0 
+   4 -target arm64-apple-macos12.0
+   1 -target arm64-apple-macosx14.0
+   4 -target x86_64-apple-macos12.0
+env out/Products/Release/ReTyper: rc=0 arm64  minos 12.0 sdk 12.0 
+   4 -target arm64-apple-macos12.0
+   1 -target arm64-apple-macosx14.0
+sdk out/Products/Release/ReTyper: rc=0 arm64  minos 12.0 sdk 12.0 
+   4 -target arm64-apple-macos12.0
+   1 -target arm64-apple-macosx14.0
+flag out/Products/Release/ReTyper: rc=0 arm64  minos 12.0 sdk 27.0 
+   4 -target arm64-apple-macos12.0
+   1 -target arm64-apple-macosx14.0
+27.0

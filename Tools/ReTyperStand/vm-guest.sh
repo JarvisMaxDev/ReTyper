@@ -57,7 +57,7 @@ sw_vers | tr '\n' ' '; echo; xcodebuild -version | tr '\n' ' '; echo
 echo "Revision files: $(find Sources Tests -name '*.swift' | sort | xargs shasum | shasum | cut -c1-12)"
 
 if wants unit smoke all; then
-    check unit swift test --build-system native
+    check unit swift test
     grep -E 'Executed [0-9]+ tests' "$OUT/unit.log" | tail -1 || true
 fi
 if wants unit; then exit "$FAILED"; fi
@@ -68,8 +68,18 @@ if wants all; then
     check build-path bash scripts/test-build-path.sh
     check package bash scripts/test-package-release.sh
 fi
-check build bash build.sh
-codesign --verify --deep --strict ReTyper.app || exit 1
+if wants all; then
+    # The release build is what users get, so the full set runs exactly that binary.
+    check build bash scripts/build-universal.sh "$PWD/ReTyper-universal"
+    tail -1 "$OUT/build.log"
+    [[ $FAILED -eq 0 ]] || exit 1
+    mkdir -p ReTyper.app/Contents/MacOS
+    cp ReTyper-universal ReTyper.app/Contents/MacOS/ReTyper
+    codesign --force --sign - ReTyper.app
+else
+    check build bash build.sh
+fi
+codesign --verify --deep --strict --all-architectures ReTyper.app || exit 1
 shasum -a 256 ReTyper.app/Contents/MacOS/ReTyper > "$OUT/binary.sha256"
 
 if pgrep -x ReTyper > /dev/null; then echo "Another ReTyper is running in the guest" >&2; exit 2; fi
