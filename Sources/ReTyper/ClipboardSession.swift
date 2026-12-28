@@ -31,6 +31,17 @@ final class ClipboardSession {
         return pasteboard.changeCount
     }
 
+    /// Replaces the copied text with the converted one. False, leaving the clipboard alone, when
+    /// somebody else wrote to it after the copy. An application may repeat its own copy with the
+    /// same text (for example OpenChamber); that is still our copy.
+    func replaceCopy(of copied: String, with text: String) -> Bool {
+        let isOurCopy = pasteboard.changeCount == expectedChangeCount
+            || pasteboard.string(forType: .string) == copied
+        guard isOurCopy else { return false }
+        writeTemporary(text)
+        return true
+    }
+
     func writeTemporary(_ text: String) {
         expectedChangeCount = ClipboardSnapshot.writeTemporary(text, to: pasteboard)
     }

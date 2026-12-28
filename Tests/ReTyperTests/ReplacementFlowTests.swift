@@ -18,7 +18,12 @@ final class ReplacementFlowTests: XCTestCase {
             actions.append("copy")
             return copies.isEmpty ? nil : copies.removeFirst()
         }
-        func paste(_ text: String) { actions.append("paste \(text)") }
+        var pasteAllowed = true
+        func paste(_ text: String) -> Bool {
+            guard pasteAllowed else { return false }
+            actions.append("paste \(text)")
+            return true
+        }
         func contextIsUnchanged() -> Bool { steady }
     }
 
@@ -146,6 +151,23 @@ final class ReplacementFlowTests: XCTestCase {
         host.steady = false
         XCTAssertEqual(run(host), .layoutOnly(reason: "context changed"))
         XCTAssertEqual(host.actions, ["copy"])
+    }
+
+    func testRefusedPasteIsNotAReplacementAndDropsOnlyReTypersOwnSelection() {
+        let user = FakeHost()
+        user.initialSelection = TextSelection(location: 0, length: 6)
+        user.copies = ["ghbdtn"]
+        user.pasteAllowed = false
+        XCTAssertEqual(run(user), .layoutOnly(reason: "field or clipboard changed"))
+        XCTAssertEqual(user.actions, ["copy"])
+
+        let own = FakeHost()
+        own.initialSelection = TextSelection(location: 6, length: 0)
+        own.settled = [6]
+        own.copies = ["ghbdtn"]
+        own.pasteAllowed = false
+        XCTAssertEqual(run(own), .layoutOnly(reason: "field or clipboard changed"))
+        XCTAssertEqual(own.actions, ["selectToLineStart", "copy", "collapseToEnd"])
     }
 
     func testLastWordUsesWhitespaceOnly() {

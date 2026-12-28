@@ -1,0 +1,26 @@
+== full guards, fixed build
+find PASS ["role": "AXTextArea", "classes": ["input"]] [2026-12-28 13:32:45.165] Replacement outcome: layoutOnly(reason: "editor field not supported or context changed")
+terminal PASS ["classes": ["monaco-button", "monaco-text-button"], "role": "AXButton"] [2026-12-28 13:32:48.792] Replacement outcome: layoutOnly(reason: "editor field not
+typing FAIL injected false clipboard true other true [2026-12-28 13:32:51.148] Replacement outcome: layoutOnly(reason: "editor field not supported or context changed")
+field-change FAIL injected false clipboard true other true [2026-12-28 13:32:53.809] Replacement outcome: layoutOnly(reason: "editor field not supported or context change
+app-change PASS injected true clipboard true other true [2026-12-28 13:32:56.828] Replacement outcome: layoutOnly(reason: "context changed")
+round-trip PASS injected true clipboard true other true [2026-12-28 13:32:59.867] Replacement outcome: layoutOnly(reason: "context changed")
+foreign-copy PASS injected true clipboard true other true [2026-12-28 13:33:03.111] Replacement outcome: layoutOnly(reason: "editor: copy unverified")
+ordinary-editor-global-secure PASS [2026-12-28 13:33:07.129] Replacement outcome: replaced(targetLayoutID: "com.apple.keylayout.RussianWin")
+== full guards, v0.11.2
+find PASS ["classes": ["input"], "role": "AXTextArea"] [2026-12-28 13:35:22.968] Replacement outcome: layoutOnly(reason: "editor f
+terminal PASS ["role": "AXButton", "classes": ["monaco-button", "monaco-text-button"]] [2026-12-28 13:35:26.586] Replacement outco
+typing FAIL injected false clipboard true other true [2026-12-28 13:35:28.877] Replacement outcome: layoutOnly(reason: "editor fie
+field-change FAIL injected false clipboard true other true [2026-12-28 13:35:31.541] Replacement outcome: layoutOnly(reason: "edit
+app-change PASS injected true clipboard true other true [2026-12-28 13:35:34.477] Replacement outcome: layoutOnly(reason: "context
+round-trip PASS injected true clipboard true other true [2026-12-28 13:35:37.111] Replacement outcome: layoutOnly(reason: "context
+foreign-copy PASS injected true clipboard true other true [2026-12-28 13:35:40.279] Replacement outcome: layoutOnly(reason: "edito
+ordinary-editor-global-secure PASS [2026-12-28 13:35:44.134] Replacement outcome: replaced(targetLayoutID: "com.apple.keylayout.Ru
+== without the terminal panel step, fixed build
+TOTAL 9 PASS 9
+typing PASS injected true clipboard true other true [2026-12-28 13:36:34.037] Replacement outcome: layoutOnly(reason: "context changed")
+field-change PASS injected true clipboard true other true [2026-12-28 13:36:36.680] Replacement outcome: layoutOnly(reason: "context changed")
+app-change PASS injected true clipboard true other true [2026-12-28 13:36:39.634] Replacement outcome: layoutOnly(reason: "context changed")
+round-trip PASS injected true clipboard true other true [2026-12-28 13:36:42.421] Replacement outcome: layoutOnly(reason: "context changed")
+foreign-copy PASS injected true clipboard true other true [2026-12-28 13:36:45.610] Replacement outcome: layoutOnly(reason: "editor: copy unverified")
+ordinary-editor-global-secure PASS [2026-12-28 13:36:49.567] Replacement outcome: replaced(targetLayoutID: "com.apple.keylayout.RussianWin")

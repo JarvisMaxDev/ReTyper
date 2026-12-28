@@ -101,7 +101,42 @@ final class ClipboardSessionTests: XCTestCase {
         XCTAssertEqual(pasteboard.string(forType: .string), "ghbdtn")
     }
 
+    func testForeignWriteAfterTheCopyIsNeitherReplacedNorRestoredOver() {
+        let session = copiedSession("ghbdtn")
+        copy("user copy")
+        XCTAssertFalse(session.replaceCopy(of: "ghbdtn", with: "converted"))
+        session.scheduleRestore()
+        wait(restoreDelay)
+        XCTAssertEqual(pasteboard.string(forType: .string), "user copy")
+    }
+
+    func testRepeatedWriteOfTheSameCopyIsStillOurs() {
+        let session = copiedSession("ghbdtn")
+        copy("ghbdtn") // the second write of one copy
+        XCTAssertTrue(session.replaceCopy(of: "ghbdtn", with: "converted"))
+        XCTAssertEqual(pasteboard.string(forType: .string), "converted")
+        session.scheduleRestore()
+        wait(restoreDelay)
+        assertOriginalClipboard()
+    }
+
+    func testClipboardReturnsAtOnceWhenThePasteIsCancelledAfterTheWrite() {
+        let session = copiedSession("ghbdtn")
+        XCTAssertTrue(session.replaceCopy(of: "ghbdtn", with: "converted"))
+        session.scheduleRestore() // no didPaste: nobody is going to read the temporary text
+        wait(restoreDelay / 3)
+        assertOriginalClipboard()
+    }
+
     // MARK: - Helpers
+
+    private func copiedSession(_ selected: String) -> ClipboardSession {
+        let session = makeSession()
+        _ = session.prepareForCopy()
+        copy(selected)
+        session.expectedChangeCount = pasteboard.changeCount
+        return session
+    }
 
     private func makeSession() -> ClipboardSession {
         ClipboardSession(pasteboard: pasteboard, restoreDelay: restoreDelay) { [unowned self] in userShortcutCount }

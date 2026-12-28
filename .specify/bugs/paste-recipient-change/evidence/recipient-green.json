@@ -1,0 +1,91 @@
+{
+  "aborted" : null,
+  "date" : "2026-12-28T13:29:50Z",
+  "keyboardType" : 198,
+  "macOS" : "Version 26.6.2 (Build 25G83)",
+  "passed" : 4,
+  "results" : [
+    {
+      "after" : "abc привет",
+      "before" : "abc ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "abc привет",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 13:29:39.564] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 13:29:39.593] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 1,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "control: last word without interference"
+    },
+    {
+      "after" : "ghbdtn",
+      "before" : "ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 13:29:42.247] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 13:29:42.263] Replacement outcome: layoutOnly(reason: \"field or clipboard changed\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 2,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "focus moves to another field after copy"
+    },
+    {
+      "after" : "ghbdtn",
+      "before" : "ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 13:29:44.832] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 13:29:44.847] Replacement outcome: layoutOnly(reason: \"field or clipboard changed\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 3,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "focus moves to a password field after copy"
+    },
+    {
+      "after" : "abc ghbdtn",
+      "before" : "abc ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "abc ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 13:29:47.460] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 13:29:47.481] Clipboard restore skipped: pasteboard changed by another copy",
+        "[2026-12-28 13:29:47.497] Replacement outcome: layoutOnly(reason: \"field or clipboard changed\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 4,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "foreign clipboard write between copy and paste"
+    }
+  ],
+  "total" : 4
+}

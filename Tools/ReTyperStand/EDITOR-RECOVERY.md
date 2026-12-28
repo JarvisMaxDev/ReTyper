@@ -45,6 +45,7 @@ bash Tools/ReTyperStand/run-editor-recovery.sh PID /absolute/test/repro.txt /abs
 Нативные воспроизводители в одном автоматически закрываемом окне:
 
 ```bash
+bash Tools/ReTyperStand/run.sh --recipient
 bash Tools/ReTyperStand/run.sh --rapid
 bash Tools/ReTyperStand/run.sh --rapid --copy-race
 bash Tools/ReTyperStand/run.sh --copy-race
@@ -53,6 +54,8 @@ bash Tools/ReTyperStand/run.sh --copy-race --secure-input
 bash Tools/ReTyperStand/run.sh --secure-field
 ```
 
+`--recipient` меняет получателя между ⌘C и ⌘V без нажатий и щелчков: фокус уходит в другое или парольное
+поле либо в буфер пишет посторонний. Вставки быть не должно, чужая запись сохраняется.
 `--rapid` вызывает второй хоткей до восстановления буфера (0,5 с после вставки), затем контроль с паузой
 и постороннее копирование после быстрой пары. Интервал пишется в отчёт (`secondHotkeyAfter`):
 если машина не успела нажать вовремя, сценарий не засчитывается с пометкой `setup:`.

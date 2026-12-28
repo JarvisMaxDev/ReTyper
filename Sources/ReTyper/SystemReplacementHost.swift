@@ -8,6 +8,9 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
     private let startKeyDownCount: Int
     private let startRevision: Int?
     private var editorContext: EditorFocusContext?
+    /// The field the operation started in; nil when the application does not identify it reliably.
+    private var startField: AXUIElement?
+    private var copiedText: String?
     private let clipboard = ClipboardSession { KeyboardMonitor.shared?.clipboardShortcutCount }
 
     init(pid: pid_t, keyDownCount: Int) {
@@ -17,15 +20,21 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
     }
 
     func selection() -> TextSelection? {
-        if let selection = FocusedText.selection() { return selection }
+        if let selection = selectionInStartField() { return selection }
         // Electron apps expose text fields only after a request; give the tree a moment.
         guard FocusedText.requestAccessibility(pid: pid) else { return nil }
         let deadline = ProcessInfo.processInfo.systemUptime + 0.3
         while ProcessInfo.processInfo.systemUptime < deadline {
             usleep(20_000)
-            if let selection = FocusedText.selection() { return selection }
+            if let selection = selectionInStartField() { return selection }
         }
         return nil
+    }
+
+    private func selectionInStartField() -> TextSelection? {
+        guard let selection = FocusedText.selection() else { return nil }
+        startField = FocusedText.stableFocusedElement()
+        return selection
     }
 
     func settledSelectionLength(expected: Int?) -> Int? {
@@ -50,13 +59,13 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
     }
 
     func press(_ key: EditingKey) {
-        guard contextIsUnchanged(), !isSecureField() else { return }
+        guard contextIsUnchanged(), recipientIsUnchanged() else { return }
         switch key {
         case .selectToLineStart:
             KeyboardMonitor.press(keyCode: CGKeyCode(kVK_LeftArrow), flags: [.maskCommand, .maskShift])
         case .shrinkSelectionFromStart(let count):
             for _ in 0..<count {
-                guard contextIsUnchanged(), !isSecureField() else { return }
+                guard contextIsUnchanged(), recipientIsUnchanged() else { return }
                 KeyboardMonitor.press(keyCode: CGKeyCode(kVK_RightArrow), flags: .maskShift, holdMicroseconds: 1_000)
             }
         case .collapseToEnd:
@@ -65,7 +74,7 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
     }
 
     func copySelection() -> String? {
-        guard contextIsUnchanged(), !isSecureField() else { return nil }
+        guard contextIsUnchanged(), recipientIsUnchanged() else { return nil }
         let before = onMain { clipboard.prepareForCopy() }
         KeyboardMonitor.press(keyCode: CGKeyCode(kVK_ANSI_C), flags: .maskCommand)
 
@@ -87,16 +96,31 @@ final class SystemReplacementHost: ReplacementHost, EditorMetadataHost {
             }
             if state.count != before { sawChange = true }
             if copy.observe(changeCount: state.count, hasText: state.text != nil,
-                            now: ProcessInfo.processInfo.systemUptime) { return state.text }
+                            now: ProcessInfo.processInfo.systemUptime) {
+                copiedText = state.text
+                return state.text
+            }
         }
         Logger.shared.log(sawChange ? "Copy did not settle with text" : "Copy did not change the pasteboard")
         return nil
     }
 
-    func paste(_ text: String) {
-        onMain { clipboard.writeTemporary(text) }
+    func paste(_ text: String) -> Bool {
+        guard let copiedText, contextIsUnchanged(), recipientIsUnchanged(),
+              onMain({ clipboard.replaceCopy(of: copiedText, with: text) }),
+              contextIsUnchanged(), recipientIsUnchanged(),
+              onMain({ NSPasteboard.general.changeCount == clipboard.expectedChangeCount }) else { return false }
         KeyboardMonitor.press(keyCode: CGKeyCode(kVK_ANSI_V), flags: .maskCommand)
         onMain { clipboard.didPaste() }
+        return true
+    }
+
+    /// An application can move the focus itself, without a key press or a click. Only a proven
+    /// change counts: a field that does not answer must not cancel ordinary replacements.
+    private func recipientIsUnchanged() -> Bool {
+        guard let current = FocusedText.focusedElement() else { return true }
+        if FocusedText.isSecure(current) { return false }
+        return startField.map { CFEqual($0, current) } ?? true
     }
 
     func contextIsUnchanged() -> Bool {
@@ -250,8 +274,17 @@ enum FocusedText {
     }
 
     static func isSecure() -> Bool {
-        guard let element = focusedElement() else { return false }
-        return attribute(element, kAXSubroleAttribute) as? String == kAXSecureTextFieldSubrole
+        focusedElement().map(isSecure) ?? false
+    }
+
+    /// Some applications hand out a new element for the same field on every query; nil then.
+    static func stableFocusedElement() -> AXUIElement? {
+        guard let first = focusedElement(), let second = focusedElement(), CFEqual(first, second) else { return nil }
+        return second
+    }
+
+    static func isSecure(_ element: AXUIElement) -> Bool {
+        attribute(element, kAXSubroleAttribute) as? String == kAXSecureTextFieldSubrole
     }
 
     /// Electron apps build their accessibility tree only on request. Returns true once per launch.

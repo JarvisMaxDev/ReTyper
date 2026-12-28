@@ -32,9 +32,29 @@ struct Scenario {
     var secondPressDelay: TimeInterval? = nil
     /// Copies something else right after the last outcome, before ReTyper's restore is due.
     var foreignCopy = false
+    /// Extra stand settings and the clipboard they leave; nil expects the original clipboard.
+    var standOptions: [String: String] = [:]
+    var expectedClipboardText: String? = nil
+    var checksLayout = true
 }
 
-let scenarios: [Scenario] = CommandLine.arguments.contains("--rapid") ? [
+let recipientScenarios = [
+    Scenario(number: 1, title: "control: last word without interference", layout: latinLayout, text: "abc ghbdtn",
+             lastWord: true, richClipboard: true, expectedText: "abc привет", expectedLayout: cyrillicLayout),
+    Scenario(number: 2, title: "focus moves to another field after copy", layout: latinLayout, text: "ghbdtn",
+             richClipboard: true, expectedText: "ghbdtn", expectedLayout: cyrillicLayout,
+             expectedOutcome: "layoutOnly(", standOptions: ["focusAfterCopy": "text"]),
+    // macOS may keep a Latin layout in a password field, so only the text matters here.
+    Scenario(number: 3, title: "focus moves to a password field after copy", layout: latinLayout, text: "ghbdtn",
+             richClipboard: true, expectedText: "ghbdtn", expectedLayout: cyrillicLayout,
+             expectedOutcome: "layoutOnly(", standOptions: ["focusAfterCopy": "secure"], checksLayout: false),
+    Scenario(number: 4, title: "foreign clipboard write between copy and paste", layout: latinLayout,
+             text: "abc ghbdtn", lastWord: true, richClipboard: true, expectedText: "abc ghbdtn",
+             expectedLayout: cyrillicLayout, expectedOutcome: "layoutOnly(",
+             standOptions: ["foreignWriteOnShrink": "true"], expectedClipboardText: "copied-by-someone-else"),
+]
+
+let scenarios: [Scenario] = CommandLine.arguments.contains("--recipient") ? recipientScenarios : CommandLine.arguments.contains("--rapid") ? [
     Scenario(number: 1, title: "rapid double conversion with RTF", layout: latinLayout,
              text: "ghbdtn", richClipboard: true, expectedText: "ghbdtn", expectedLayout: latinLayout,
              secondPressDelay: 0),
@@ -295,7 +315,8 @@ for scenario in scenarios {
     setLastWord(scenario.lastWord)
     if let layout = scenario.layout, !selectLayout(layout) { aborted = "cannot select \(layout)"; break }
     if let text = scenario.text {
-        var extra = ["text": text]
+        var extra = scenario.standOptions
+        extra["text"] = text
         if arguments.contains("--copy-race") {
             extra["duplicateCopyMs"] = "35"
             extra["pasteReadMs"] = "45"
@@ -358,7 +379,7 @@ for scenario in scenarios {
         let secondDeadline = Date(timeIntervalSinceNow: 4)
         while outcomes(since: logOffset).count < 2, Date() < secondDeadline { pump(0.01) }
     }
-    var expectedClipboard = clipboard
+    var expectedClipboard = scenario.expectedClipboardText.map { [[(.string, $0.data(using: .utf8)!)]] } ?? clipboard
     if scenario.foreignCopy {
         pump(0.15) // the field reads the paste first
         expectedClipboard = [[(.string, "copied-by-someone-else".data(using: .utf8)!)]]
@@ -392,7 +413,13 @@ for scenario in scenarios {
         problems.append("layout before \(layoutBefore) != \(expected)")
     }
     let secureHotkeySuppressed = arguments.contains("--secure-field") && !outcomeLines.contains { $0.contains("Replacement outcome:") }
-    if layoutAfter != scenario.expectedLayout && !(secureHotkeySuppressed && layoutAfter == layoutBefore) {
+    if scenario.standOptions["focusAfterCopy"] != nil {
+        if after?["otherFocused"] as? Bool != true { problems.append("setup: focus did not move") }
+        if after?["otherText"] as? String != "other" {
+            problems.append("other field received text \(String(reflecting: after?["otherText"] ?? "?"))")
+        }
+    }
+    if scenario.checksLayout, layoutAfter != scenario.expectedLayout && !(secureHotkeySuppressed && layoutAfter == layoutBefore) {
         problems.append("layout \(layoutAfter) != \(scenario.expectedLayout)")
     }
     if !clipboardRestored { problems.append("clipboard not restored") }

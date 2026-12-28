@@ -1,0 +1,94 @@
+{
+  "aborted" : null,
+  "date" : "2026-12-28T13:13:38Z",
+  "keyboardType" : 198,
+  "macOS" : "Version 26.6.2 (Build 25G83)",
+  "passed" : 1,
+  "results" : [
+    {
+      "after" : "abc привет",
+      "before" : "abc ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "abc привет",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 13:13:28.062] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 13:13:28.108] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+
+      ],
+      "scenario" : 1,
+      "secondHotkeyAfter" : null,
+      "status" : "PASS",
+      "title" : "control: last word without interference"
+    },
+    {
+      "after" : "ghbdtn",
+      "before" : "ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 13:13:30.773] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 13:13:30.813] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+        "other field received text привет",
+        "outcome is not layoutOnly(: [2026-12-28 13:13:30.813] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "scenario" : 2,
+      "secondHotkeyAfter" : null,
+      "status" : "FAIL",
+      "title" : "focus moves to another field after copy"
+    },
+    {
+      "after" : "ghbdtn",
+      "before" : "ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : true,
+      "expected" : "ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.PolishPro",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 13:13:33.460] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 13:13:33.502] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+        "other field received text привет",
+        "outcome is not layoutOnly(: [2026-12-28 13:13:33.502] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "scenario" : 3,
+      "secondHotkeyAfter" : null,
+      "status" : "FAIL",
+      "title" : "focus moves to a password field after copy"
+    },
+    {
+      "after" : "abc привет",
+      "before" : "abc ghbdtn",
+      "capture" : "screencapturekit",
+      "clipboardRestored" : false,
+      "expected" : "abc ghbdtn",
+      "layoutAfter" : "com.apple.keylayout.RussianWin",
+      "layoutBefore" : "com.apple.keylayout.PolishPro",
+      "log" : [
+        "[2026-12-28 13:13:36.276] Conversion: source=letters len=6 target=com.apple.keylayout.RussianWin",
+        "[2026-12-28 13:13:36.314] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "problems" : [
+        "text \"abc привет\" != \"abc ghbdtn\"",
+        "clipboard not restored",
+        "outcome is not layoutOnly(: [2026-12-28 13:13:36.314] Replacement outcome: replaced(targetLayoutID: \"com.apple.keylayout.RussianWin\")"
+      ],
+      "scenario" : 4,
+      "secondHotkeyAfter" : null,
+      "status" : "FAIL",
+      "title" : "foreign clipboard write between copy and paste"
+    }
+  ],
+  "total" : 4
+}

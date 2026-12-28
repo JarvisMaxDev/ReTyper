@@ -6,13 +6,17 @@ import ScreenCaptureKit
 
 let commandNotification = Notification.Name("com.retyper.stand.command")
 
-final class StandDelegate: NSObject, NSApplicationDelegate {
+final class StandDelegate: NSObject, NSApplicationDelegate, NSTextViewDelegate {
     private let outputDirectory: URL
     private var window: NSWindow!
     private var textView: NSTextView!
     private var duplicateCopyDelay = 0.0
     private var pasteReadDelay = 0.0
     private var secureField: NSSecureTextField?
+    /// Programmatic changes between Cmd+C and Cmd+V: no key or mouse event announces them.
+    private var otherField: NSTextField?
+    private var foreignWriteArmed = false
+    private var copied = false
 
     init(outputDirectory: URL) {
         self.outputDirectory = outputDirectory
@@ -37,6 +41,7 @@ final class StandDelegate: NSObject, NSApplicationDelegate {
         textView.isAutomaticSpellingCorrectionEnabled = false
         textView.isContinuousSpellCheckingEnabled = false
         textView.isGrammarCheckingEnabled = false
+        textView.delegate = self
         window.contentView = scrollView
 
         window.center()
@@ -75,6 +80,12 @@ final class StandDelegate: NSObject, NSApplicationDelegate {
     @objc private func copyForStand(_ sender: Any?) {
         let selected = (textView.string as NSString).substring(with: textView.selectedRange())
         textView.copy(sender)
+        copied = true
+        if let otherField {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { [weak self] in
+                self?.window.makeFirstResponder(otherField)
+            }
+        }
         guard duplicateCopyDelay > 0 else { return }
         // Reproduces a native Copy followed by an asynchronous renderer clipboard write.
         DispatchQueue.main.asyncAfter(deadline: .now() + duplicateCopyDelay) {
@@ -84,10 +95,17 @@ final class StandDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func pasteForStand(_ sender: Any?) {
-        guard pasteReadDelay > 0 else { textView.paste(sender); return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + pasteReadDelay) { [weak self] in
-            self?.textView.paste(nil)
-        }
+        // Like a real Edit menu: the paste belongs to whatever has the focus now.
+        let paste = { [weak self] in _ = (self?.window.firstResponder as? NSTextView)?.paste(nil) }
+        guard pasteReadDelay > 0 else { paste(); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + pasteReadDelay) { paste() }
+    }
+
+    func textViewDidChangeSelection(_ notification: Notification) {
+        guard foreignWriteArmed, copied else { return }
+        foreignWriteArmed = false
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString("copied-by-someone-else", forType: .string)
     }
 
     @objc private func handle(_ notification: Notification) {
@@ -104,6 +122,18 @@ final class StandDelegate: NSObject, NSApplicationDelegate {
             window.makeKeyAndOrderFront(nil)
             window.makeFirstResponder(textView)
             textView.setSelectedRange(NSRange(location: location, length: selected))
+            copied = false
+            otherField?.removeFromSuperview()
+            otherField = nil
+            if let kind = info["focusAfterCopy"] {
+                let field = kind == "secure" ? NSSecureTextField() : NSTextField()
+                field.frame = NSRect(x: 12, y: 12, width: 600, height: 44)
+                field.font = .systemFont(ofSize: 24)
+                field.stringValue = "other"
+                window.contentView?.addSubview(field)
+                otherField = field
+            }
+            foreignWriteArmed = info["foreignWriteOnShrink"] == "true"
             secureField?.removeFromSuperview()
             secureField = nil
             if info["secureField"] == "true" {
@@ -160,13 +190,16 @@ final class StandDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func writeState(id: String, capture: String) {
-        let editor = secureField.flatMap { window.fieldEditor(false, for: $0) as? NSTextView } ?? textView!
+        let focusedEditor = window.firstResponder as? NSTextView
+        let editor = otherField != nil && focusedEditor != nil ? focusedEditor! : secureField.flatMap { window.fieldEditor(false, for: $0) as? NSTextView } ?? textView!
         let selection = editor.selectedRange()
         let state: [String: Any] = [
             "id": id,
             "text": secureField?.stringValue ?? textView.string,
             "selectionLocation": selection.location,
             "selectionLength": selection.length,
+            "otherText": otherField?.stringValue ?? "",
+            "otherFocused": otherField?.currentEditor() != nil,
             "isActive": NSApp.isActive,
             "isKeyWindow": window.isKeyWindow,
             "firstResponderIsText": window.firstResponder === editor,

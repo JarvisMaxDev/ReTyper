@@ -18,7 +18,7 @@ if [[ "${1:-}" == "--terminal" ]]; then
     exec "$BUILD/terminal-driver" "$@"
 fi
 DRIVER_ARGS=(--stand "$BUILD/ReTyperStand.app")
-while [[ "${1:-}" == "--rapid" || "${1:-}" == "--copy-race" || "${1:-}" == "--secure-input" || "${1:-}" == "--secure-field" ]]; do
+while [[ "${1:-}" == "--rapid" || "${1:-}" == "--recipient" || "${1:-}" == "--copy-race" || "${1:-}" == "--secure-input" || "${1:-}" == "--secure-field" ]]; do
     DRIVER_ARGS+=("$1")
     shift
 done

@@ -1,0 +1,24 @@
+PASS 0 ta "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 0 ta "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 0 inp "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 0 ce "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 0 ce "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 0 re "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 0 re "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 0 jump "ghbdtn"[0,6] -> "ghbdtn" other=other clip=sentinel
+PASS 1 ta "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 1 ta "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 1 inp "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 1 ce "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 1 ce "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 1 re "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 1 re "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 1 jump "ghbdtn"[0,6] -> "ghbdtn" other=other clip=sentinel
+PASS 2 ta "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 2 ta "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 2 inp "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 2 ce "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 2 ce "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 2 re "ghbdtn"[6,6] -> "привет" other=other clip=sentinel
+PASS 2 re "abc ghbdtn xyz"[4,10] -> "abc привет xyz" other=other clip=sentinel
+PASS 2 jump "ghbdtn"[0,6] -> "ghbdtn" other=other clip=sentinel

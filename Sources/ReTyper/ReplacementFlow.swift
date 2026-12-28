@@ -26,8 +26,9 @@ protocol ReplacementHost: AnyObject {
     func press(_ key: EditingKey)
     /// Cmd+C. Returns nil when the pasteboard did not change, so older contents are never used.
     func copySelection() -> String?
-    /// Cmd+V over the current selection.
-    func paste(_ text: String)
+    /// Cmd+V over the current selection. False when the field or the clipboard changed since the
+    /// copy: nothing was pasted then.
+    func paste(_ text: String) -> Bool
     /// False once the user typed or another app became active.
     func contextIsUnchanged() -> Bool
 }
@@ -102,7 +103,10 @@ enum ReplacementFlow {
         }
         guard host.contextIsUnchanged() else { return .layoutOnly(reason: "context changed") }
         // Pasting replaces the selection. There is no separate delete step that could lose text.
-        host.paste(result.converted)
+        guard host.paste(result.converted) else {
+            if ownSelection { host.press(.collapseToEnd) }
+            return .layoutOnly(reason: "field or clipboard changed")
+        }
         return .replaced(targetLayoutID: target)
     }
 
